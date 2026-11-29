@@ -484,8 +484,7 @@
 
         <ul>
           <li>Five positive cases (valid envelope, correct signature, must return <code>200</code>)</li>
-          <li>One negative case: TC-N1, which exposes a silent-accept bug in <code>pqcrypto 0.4.0</code> —
-              a Python library that incorrectly accepts a tampered envelope that should fail</li>
+          <li>One altered-payload case that the verifier must reject.</li>
         </ul>
 
         <p>

@@ -693,7 +693,7 @@ ln -s "$(pwd)/pqsafe/plugins/claude-pqsafe" ~/.claude/plugins/pqsafe-pay
     <!-- ===== Test vectors ===== -->
     <h2>AP2-PQ test vectors</h2>
 
-    <p>The PQSafe test vector suite is published at <a href="https://pqsafe.xyz/spec/ap2-pq-test-vectors-v1.json" rel="noopener" style="color:var(--color-accent);text-decoration:none;">pqsafe.xyz/spec/ap2-pq-test-vectors-v1.json</a>. It contains 6 vectors: 5 positive cases and 1 negative case (TC1) that exposed a real defect in <code>pqcrypto</code> 0.4.0 — the library accepted a tampered ML-DSA-65 message as valid. The fix recommendation is to use <code>@noble/post-quantum</code> for authoritative ML-DSA rejection. Both the defect and the fix are documented in the open-source repository.</p>
+    <p>The PQSafe test vector suite is published at <a href="https://pqsafe.xyz/spec/ap2-pq-test-vectors-v1.json" rel="noopener" style="color:var(--color-accent);text-decoration:none;">pqsafe.xyz/spec/ap2-pq-test-vectors-v1.json</a>. The published fixtures include an altered payload. Check the expected result for each signature.</p>
 
     <!-- ===== Get the plugin ===== -->
     <h2>Get the plugin</h2>
