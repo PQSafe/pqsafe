@@ -3,7 +3,7 @@
 ## Quick start (mock mode — no credentials needed)
 
 ```bash
-cd /Users/tun/Projects/pqsafe/agent-pay
+cd agent-pay
 npm install
 npm run demo
 ```
@@ -35,7 +35,7 @@ export AIRWALLEX_CLIENT_ID="<your-demo-client-id>"
 export AIRWALLEX_API_KEY="<your-demo-api-key>"
 export AIRWALLEX_ENV="sandbox"   # optional; "sandbox" is default
 
-cd /Users/tun/Projects/pqsafe/agent-pay
+cd agent-pay
 npm run demo
 ```
 
