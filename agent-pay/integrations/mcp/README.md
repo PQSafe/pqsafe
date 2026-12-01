@@ -88,7 +88,7 @@ All tools support mock mode — no credentials or payment rails needed:
 
 ```bash
 # Run locally with MCP Inspector
-cd integrations/mcp
+cd agent-pay/integrations/mcp
 npm install
 npm run inspect
 ```
