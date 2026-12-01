@@ -14,7 +14,7 @@ No centralized API key. The envelope IS the authorization.
 ## Install
 
 ```bash
-npm install @pqsafe/agent-pay-langchain @langchain/core
+npm install @pqsafe/agent-pay-langchain @langchain/core langchain
 ```
 
 ## Usage
