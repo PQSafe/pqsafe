@@ -6,7 +6,7 @@ A 10,000-word authoritative guide on AI agent payment infrastructure. Written fo
 
 ## Publishing to pqsafe.xyz/handbook via Cloudflare Pages
 
-The handbook is a single Markdown file (`handbook.md`). Publishing it at the `/handbook` route requires a small Cloudflare Pages setup that converts Markdown to HTML.
+The current handbook is maintained as `landing/handbook/index.md` (published Markdown) and `landing/handbook/index.html` (rendered HTML) in the existing static `landing/` project. No handbook build script is tracked. The options below describe alternative from-scratch publishing setups, not the update process for the current page.
 
 ### Option A: Static HTML build (recommended for SEO)
 
@@ -15,7 +15,7 @@ The handbook is a single Markdown file (`handbook.md`). Publishing it at the `/h
 2. **Add a build step** using a static site generator. The simplest approach with full SEO control is a minimal Vite + markdown-it build:
 
 ```bash
-cd /Users/tun/Projects/pqsafe/landing
+cd landing
 npm install markdown-it gray-matter
 ```
 
@@ -123,7 +123,7 @@ In the Cloudflare dashboard:
 
 ## Updating the handbook
 
-Edit `handbook.md` directly. The file is the source of truth. Re-run the build step and the Cloudflare Pages deploy triggers automatically on `git push`.
+Edit `landing/handbook/index.md` and `landing/handbook/index.html` together, keeping their content in sync. They are separate tracked files; editing `handbook/handbook.md` alone does not update the published `/handbook` page.
 
 ## License
 
