@@ -10,7 +10,7 @@ an external messaging integration.
 zero funds movement and zero settlements. Receipts and reconciliation therefore
 report `settlement.status` as `pending`, with no confirmed or settled timestamp
 and no completed settlement record. Final-settlement ingestion is deliberately
-left to the reconciliation example and is not simulated here.
+covered by the [offline payout reconciliation example](RECONCILIATION.md).
 
 ## Run
 
