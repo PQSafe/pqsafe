@@ -28,7 +28,7 @@ For the shared payment-mandate fixtures and results from other implementations, 
 |---|---|
 | npm package | [@pqsafe/agent-pay](https://www.npmjs.com/package/@pqsafe/agent-pay) |
 | PyPI package | [pqsafe-agent-pay](https://pypi.org/project/pqsafe-agent-pay/) |
-| On-chain contract | [0x142bA5626bf8B032EB0B59052421C42595417F5d](https://arbiscan.io/address/0x142bA5626bf8B032EB0B59052421C42595417F5d) — Arbiscan-verified SpendEnvelopeRegistry |
+| On-chain contract | [0x142bA5626bf8B032EB0B59052421C42595417F5d](https://sepolia.arbiscan.io/address/0x142bA5626bf8B032EB0B59052421C42595417F5d) — SpendEnvelopeRegistry on Arbitrum Sepolia testnet |
 | AP2 RFC | [google-agentic-commerce/AP2 #250](https://github.com/google-agentic-commerce/AP2/issues/250) — PQSafe listed as compatible implementation |
 | Live demo | [demo.pqsafe.xyz](https://demo.pqsafe.xyz) |
 | Docs | [docs.pqsafe.xyz](https://docs.pqsafe.xyz) |
@@ -169,7 +169,7 @@ Human (Chrome extension / CLI)
 | Package | Description | Status |
 |---------|-------------|--------|
 | [`agent-pay`](agent-pay/) | TypeScript SDK — envelopes, ML-DSA-65 signing, multi-rail execution | **Live** — 221/221 tests · all 5 rails · Airwallex + Wise live |
-| [`evm`](evm/) | Arbitrum SpendEnvelope Registry — Solidity 0.8.24 on-chain audit ledger | **Ready to deploy** — Foundry tests pass |
+| [`evm`](evm/) | Arbitrum SpendEnvelope Registry — Solidity 0.8.24 on-chain audit ledger | **Deployed to Arbitrum Sepolia testnet** — Foundry tests pass |
 | [`api-reference`](api-reference/) | FastAPI REST API — hosted at api.pqsafe.xyz | **Deployable** — Fly.io ready |
 | [`python-sdk`](python-sdk/) | Python SDK — mirrors TypeScript SDK | PyPI: `pqsafe-agent-pay` |
 | [`mcp-server`](mcp-server/) | MCP server — Cloudflare Worker | Connect Claude Desktop in 3 lines |
@@ -337,7 +337,7 @@ Every financial institution will migrate to PQ cryptography before 2035 (NIST ma
 | REST API docs | [api.pqsafe.xyz/docs](https://api.pqsafe.xyz/docs) |
 | Audit ledger | [ledger.pqsafe.xyz](https://ledger.pqsafe.xyz) |
 | Handbook | [pqsafe.xyz/handbook](https://pqsafe.xyz/handbook) |
-| Arbitrum Registry | [Arbiscan: 0x142bA5626...](https://arbiscan.io/address/0x142bA5626bf8B032EB0B59052421C42595417F5d) — on-chain audit ledger |
+| Arbitrum Registry | [Arbiscan Sepolia (testnet): 0x142bA5626...](https://sepolia.arbiscan.io/address/0x142bA5626bf8B032EB0B59052421C42595417F5d) — on-chain audit ledger |
 | AP2 RFC | [google-agentic-commerce/AP2 #250](https://github.com/google-agentic-commerce/AP2/issues/250) |
 
 ## Local development
