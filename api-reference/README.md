@@ -58,10 +58,10 @@ AIRWALLEX_CLIENT_ID=xxx AIRWALLEX_API_KEY=xxx pytest tests/
 
 ### Fly.io (recommended)
 ```bash
-fly launch --copy-config --name pqsafe-api
-fly secrets set AIRWALLEX_CLIENT_ID=xxx AIRWALLEX_API_KEY=xxx PQSAFE_API_KEY=xxx
-fly deploy
-fly certs add api.pqsafe.xyz
+fly launch --config deploy/fly.toml --copy-config --name pqsafe-api
+fly secrets set --app pqsafe-api AIRWALLEX_CLIENT_ID=xxx AIRWALLEX_API_KEY=xxx PQSAFE_API_KEY=xxx
+fly deploy --config deploy/fly.toml
+fly certs add --app pqsafe-api api.pqsafe.xyz
 ```
 
 ### Railway
