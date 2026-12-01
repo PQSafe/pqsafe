@@ -2,6 +2,10 @@
 
 All notable changes to `pqsafe-agent-pay` are documented here.
 
+## Unreleased
+
+- The canonical JSON helpers now preserve negative-zero-like text in keys and strings and the sign of negative fractions. Numeric `-0.0` still encodes as `0`. For affected inputs, the new bytes differ from those produced by earlier versions. Use the original bytes or encoder version when verifying historical signatures.
+
 ## [0.1.1] — 2026-04-26
 
 ### Added
