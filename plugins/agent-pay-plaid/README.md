@@ -93,7 +93,7 @@ Runs the 6-step authorization sequence before calling Plaid `/transfer/create`:
 
 1. Verify SpendEnvelope ML-DSA-65 signature via `api.pqsafe.xyz/v1/mandates/verify`
 2. Assert `amount.value ≤ envelope.maxAmount`
-3. Check `authorizationId ∈ envelope.allowedRecipients` (best-effort; extend with your own recipient-resolution logic)
+3. Check `authorizationId ∈ envelope.allowedRecipients`: an empty allowlist throws, but a non-empty allowlist without a literal match only logs a warning and proceeds; add your own recipient-resolution logic to enforce a match
 4. Nonce-replay guard via `api.pqsafe.xyz/v1/nonces/record`
 5. Plaid `/transfer/create` (stubbed — wire real SDK)
 6. Audit log entry to `ledger.pqsafe.xyz/v1/entries`
