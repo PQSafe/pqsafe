@@ -348,3 +348,103 @@ test('receiver-owned field mismatches and conflicting durable IDs are rejected a
   }
   assert.deepEqual(durableCounts(dbPath), { invoices: 1, events: 2, receipts: 1 })
 })
+
+test('two approved invoices keep independent receipt counts across close and reopen', (t) => {
+  const directory = mkdtempSync(join(tmpdir(), 'pqsafe-invoice-reconciliation-'))
+  t.after(() => rmSync(directory, { recursive: true, force: true }))
+  const dbPath = join(directory, 'receiver.sqlite')
+  const receiver = new InvoiceReceiver(dbPath, {
+    trustedIssuerPublicKey: publicKey,
+    trustedIssuerAddress: issuer,
+    beneficiary: BENEFICIARY,
+    currency: 'USD',
+  }, { now: () => NOW })
+  const approved = [
+    { invoiceId: 'INV-RECONCILE-002', nonce: '00000000000000000000000000000006' },
+    { invoiceId: 'INV-RECONCILE-003', nonce: '00000000000000000000000000000007' },
+  ].map(({ invoiceId, nonce }) => {
+    const envelope: SpendEnvelope = {
+      version: 1,
+      issuer,
+      agent: 'synthetic-buyer',
+      maxAmount: 50,
+      currency: 'USD',
+      allowedRecipients: [BENEFICIARY],
+      validFrom: NOW - 1,
+      validUntil: NOW + 3600,
+      nonce,
+    }
+    const invoice: InvoiceTerms = {
+      invoiceId,
+      beneficiary: BENEFICIARY,
+      currency: 'USD',
+      amountMinor: 4_900,
+      expiresAt: envelope.validUntil,
+    }
+    receiver.registerInvoice(nonce, invoice)
+    receiver.receive(signEnvelope(envelope, secretKey, publicKey), invoice)
+    return { invoice, nonce }
+  })
+  receiver.close()
+
+  const db = new DatabaseSync(dbPath)
+  let fixtures: Array<{
+    invoice: InvoiceTerms
+    nonce: string
+    paymentId: string
+  }>
+  try {
+    fixtures = approved.map(({ invoice, nonce }) => {
+      const row = db.prepare(
+        'SELECT payment_id AS paymentId FROM mock_provider_events WHERE invoice_id = ?',
+      ).get(invoice.invoiceId) as { paymentId: string }
+      return { invoice, nonce, paymentId: row.paymentId }
+    })
+  } finally {
+    db.close()
+  }
+
+  let reconciler = new InvoiceReconciler(dbPath)
+  try {
+    for (const [index, fixture] of fixtures.entries()) {
+      const common = {
+        invoiceId: fixture.invoice.invoiceId,
+        authorizationNonce: fixture.nonce,
+        paymentId: fixture.paymentId,
+        amountMinor: fixture.invoice.amountMinor,
+        currency: fixture.invoice.currency,
+        beneficiary: fixture.invoice.beneficiary,
+      }
+      const view = reconciler.replay(fixture.invoice.invoiceId, [{
+        schemaVersion: 1,
+        source: 'synthetic-normalized',
+        eventId: `evt-paid-isolated-${index}`,
+        eventType: 'payout.transfer.paid',
+        occurredAt: '2026-01-01T00:03:00.000Z',
+        ...common,
+      }], [{
+        schemaVersion: 1,
+        source: 'explicit-mock-beneficiary-confirmation',
+        receiptId: `mock-beneficiary-receipt-isolated-${index}`,
+        confirmedAt: '2026-01-01T00:04:00.000Z',
+        ...common,
+      }])
+      assert.equal(view.confirmedBeneficiarySettlements, 1)
+      assert.equal(view.eventCount, 1)
+      assert.equal(view.beneficiarySettlement, 'confirmed')
+    }
+    reconciler.close()
+
+    reconciler = new InvoiceReconciler(dbPath)
+    for (const fixture of fixtures) {
+      const view = reconciler.reconcile(fixture.invoice.invoiceId)
+      assert.equal(view?.confirmedBeneficiarySettlements, 1)
+      assert.equal(view?.eventCount, 1)
+      assert.equal(view?.beneficiarySettlement, 'confirmed')
+      assert.deepEqual(view?.manualReviewReasons, [])
+    }
+  } finally {
+    reconciler.close()
+  }
+  assert.deepEqual(durableCounts(dbPath), { invoices: 2, events: 2, receipts: 2 })
+})
