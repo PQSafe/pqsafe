@@ -23,3 +23,20 @@ jobs:
       - name: Run tests
         working-directory: agent-pay
         run: npm test
+
+  invoice-receiver:
+    name: Offline invoice receiver (Node 22)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Type-check the receiver example
+        run: >-
+          npx --no-install tsc --noEmit --target ES2022 --module NodeNext
+          --moduleResolution NodeNext --strict --skipLibCheck agent-pay/examples/invoice-receiver/*.ts
+      - name: Run the receiver example tests
+        run: node --import tsx --test agent-pay/examples/invoice-receiver/*.test.ts
