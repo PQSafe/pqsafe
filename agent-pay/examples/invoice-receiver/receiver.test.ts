@@ -372,3 +372,51 @@ test('the offline receiver cannot silently substitute a mock for a signed rail',
     receiver.close()
   }
 })
+
+test('two authorized invoices retain separate receipts and reconciliation after reopen', (t) => {
+  const { dbPath } = sandbox(t)
+  const provider = new DeterministicMockProvider()
+  const first = approval({ nonce: nonce() })
+  const second = approval({ nonce: nonce() })
+  const firstTerms = termsFor(first, 'INV-RESTART-001')
+  const secondTerms = { ...termsFor(second, 'INV-RESTART-002'), amountMinor: 12_400 }
+
+  let receiver = new InvoiceReceiver(dbPath, receiverConfig(), { provider, now: () => NOW })
+  receiver.registerInvoice(JSON.parse(first.envelopeJson).nonce, firstTerms)
+  receiver.registerInvoice(JSON.parse(second.envelopeJson).nonce, secondTerms)
+  const firstReceipt = receiver.receive(first, firstTerms)
+  const secondReceipt = receiver.receive(second, secondTerms)
+  assert.notEqual(firstReceipt.receiptId, secondReceipt.receiptId)
+  assert.notEqual(firstReceipt.providerEvent.providerEventId, secondReceipt.providerEvent.providerEventId)
+  assert.notEqual(firstReceipt.providerEvent.paymentId, secondReceipt.providerEvent.paymentId)
+  assert.equal(provider.calls, 2)
+  receiver.close()
+
+  receiver = new InvoiceReceiver(dbPath, receiverConfig(), { provider, now: () => NOW + 30 })
+  try {
+    // Retry in the opposite order to exercise lookup by each invoice's own mandate.
+    assert.deepEqual(receiver.receive(second, secondTerms), secondReceipt)
+    assert.deepEqual(receiver.receive(first, firstTerms), firstReceipt)
+    assert.equal(provider.calls, 2, 'neither durable retry may invoke the provider again')
+
+    for (const [terms, receipt] of [
+      [firstTerms, firstReceipt],
+      [secondTerms, secondReceipt],
+    ] as const) {
+      assert.deepEqual(durableCounts(dbPath, terms.invoiceId), {
+        authorizations: 1,
+        events: 1,
+      })
+      const reconciliation = receiver.reconcileInvoice(terms.invoiceId)
+      assert.ok(reconciliation)
+      assert.equal(reconciliation.invoiceId, receipt.invoiceId)
+      assert.equal(reconciliation.authorizationNonce, receipt.authorization.nonce)
+      assert.equal(reconciliation.providerEventId, receipt.providerEvent.providerEventId)
+      assert.equal(reconciliation.paymentId, receipt.providerEvent.paymentId)
+      assert.equal(reconciliation.amountMinor, receipt.amountMinor)
+      assert.equal(reconciliation.settlementStatus, 'pending')
+    }
+  } finally {
+    receiver.close()
+  }
+})
