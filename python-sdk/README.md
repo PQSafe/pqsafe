@@ -13,7 +13,7 @@ Part of the [PQSafe AgentPay](https://github.com/PQSafe/pqsafe) ecosystem. Uses 
 
 `pqsafe-agent-pay` lets a human wallet owner issue a cryptographically-bound **SpendEnvelope** to an AI agent. The envelope defines exactly what the agent can spend, to whom, and for how long — enforced by an ML-DSA-65 (NIST FIPS 204) post-quantum signature that the agent cannot exceed or forge.
 
-The agent calls `pay(signed_envelope, recipient, amount, memo)` and the SDK verifies the signature, validates the policy constraints (amount ceiling, recipient allowlist, time window), and dispatches the payment over the configured rail. No centralized server. No long-lived credentials in your agent code. The envelope **is** the authorization.
+The agent calls `pay(signed_envelope, recipient="...", amount=..., memo="...")` and the SDK verifies the signature, validates the policy constraints (amount ceiling, recipient allowlist, time window), and dispatches the payment over the configured rail. No centralized server. No long-lived credentials in your agent code. The envelope **is** the authorization.
 
 ---
 
@@ -63,8 +63,8 @@ result = pay(
     dry_run=True,   # remove for live payments; set PQSAFE_API_KEY env var
 )
 
-print(result.tx_id)    # "dry-run-no-http" (dry_run) or live txId
-print(result.status)   # "dry_run" or "success"
+print(result.tx_id)    # "awx_sbx_..." (dry_run) or live txId
+print(result.status)   # "mock_confirmed" (dry_run) or API status
 ```
 
 Set `PQSAFE_API_KEY` in your environment and remove `dry_run=True` for live calls.
@@ -73,7 +73,7 @@ Set `PQSAFE_API_KEY` in your environment and remove `dry_run=True` for live call
 
 ## What you get
 
-- **FIPS 204 ML-DSA-65 signing** — 128-bit post-quantum security; powered by `pqcrypto>=0.4.0`
+- **FIPS 204 ML-DSA-65 signing** — 128-bit post-quantum security; powered by `pqcrypto>=1.0.0`
 - **Policy enforcement** — amount ceiling, recipient allowlist, and validity window enforced before any payment is dispatched
 - **Replay protection** — 128-bit random nonce per envelope; envelopes cannot be reused
 - **Multi-rail routing** — Airwallex (live sandbox), Wise, Stripe, USDC on Base, x402 via the PQSafe API
@@ -108,7 +108,7 @@ Generate an ML-DSA-65 key pair. Returns a `KeyPair` with `.public_key` and `.sec
 
 Sign a `SpendEnvelope` with the issuer's ML-DSA-65 key pair.
 
-### `verify_envelope(signed, public_key=None) -> SpendEnvelope`
+### `verify_envelope(signed, public_key_bytes=None) -> SpendEnvelope`
 
 Verify a `SignedEnvelope`. Raises `ValueError` on invalid signature or expired envelope.
 
