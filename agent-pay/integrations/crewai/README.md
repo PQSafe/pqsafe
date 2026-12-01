@@ -16,7 +16,7 @@ pip install crewai-pqsafe
 # with HTTP mode support:
 pip install "crewai-pqsafe[http]"
 # or editable install from source:
-pip install -e integrations/crewai
+pip install -e .
 ```
 
 ## Usage
