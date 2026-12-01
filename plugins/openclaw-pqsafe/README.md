@@ -36,7 +36,7 @@ npm install @pqsafe/openclaw @pqsafe/agent-pay
 ```
 
 ```typescript
-import { createPQSafeOpenClawSkill } from '@pqsafe/openclaw'
+import { createPQSafeOpenClawSkill, type CreateEnvelopeOutput } from '@pqsafe/openclaw'
 
 const pqsafe = createPQSafeOpenClawSkill()
 
@@ -54,7 +54,7 @@ const envelope = await pqsafe.invoke('create_envelope', {
   rail: 'x402',
   dsaSecretKey: process.env.PQSAFE_DSA_SECRET_KEY, // 4032 bytes, hex-encoded
   dsaPublicKey: process.env.PQSAFE_DSA_PUBLIC_KEY,  // 1952 bytes, hex-encoded
-})
+}) as CreateEnvelopeOutput
 
 // Pass the SignedEnvelope to executeAgentPayment
 import { executeAgentPayment } from '@pqsafe/agent-pay'
