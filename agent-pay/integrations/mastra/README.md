@@ -5,7 +5,7 @@
 Mastra integration for [PQSafe AgentPay](https://pqsafe.xyz) — post-quantum safe payments for Mastra workflows.
 
 [![npm version](https://img.shields.io/npm/v/@pqsafe/mastra.svg)](https://www.npmjs.com/package/@pqsafe/mastra)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-yellow.svg)](https://opensource.org/licenses/Apache-2.0)
 
 ## Install
 
