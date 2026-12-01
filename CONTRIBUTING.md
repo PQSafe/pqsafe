@@ -129,7 +129,7 @@ TypeScript strict mode is non-negotiable.
 
 - Production cryptographic changes (in active development by founders)
 - Breaking API changes (pre-1.0 stability not yet promised)
-- Changes to `src/canonical.ts` without a corresponding RFC citation
+- Changes to `agent-pay/src/canonical.ts` without a corresponding RFC citation
 
 ---
 
