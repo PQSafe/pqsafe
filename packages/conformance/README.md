@@ -103,15 +103,9 @@ interface Verifier {
 > **Available once `@pqsafe/conformance` is published to npm (2026-05-05/06).**
 > Until then the `npm install` step below will fail — that is expected.
 
-### Drop-in workflow (one curl command)
+### Add the workflow
 
-```bash
-mkdir -p .github/workflows
-curl -sSL https://raw.githubusercontent.com/PQSafe/pqsafe/main/packages/conformance/.github/workflow-templates/conformance.yml \
-  > .github/workflows/ap2-pq-conformance.yml
-```
-
-Then edit the single line with `--impl ./path/to/your/verifier.js` to point at your implementation.
+Copy the inline workflow below to `.github/workflows/ap2-pq-conformance.yml` in your repository, creating the directory if needed. Then edit the single line with `--impl ./path/to/your/verifier.js` to point at your implementation.
 
 ### What the workflow does
 
@@ -135,7 +129,7 @@ You can also link the static PQSafe conformance badge — a passing badge tells 
 [![AP2-PQ Conformant](https://pqsafe.xyz/badges/ap2-pq-conformant.svg)](https://pqsafe.xyz/spec/ap2-pq-v1/)
 ```
 
-### Inline workflow (if you prefer not to curl)
+### Inline workflow
 
 ```yaml
 # .github/workflows/ap2-pq-conformance.yml
