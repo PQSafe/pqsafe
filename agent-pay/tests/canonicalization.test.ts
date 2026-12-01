@@ -167,4 +167,16 @@ describe('RFC 8785 JCS canonicalization', () => {
     const valid = ml_dsa65.verify(sig, canonB, publicKey)
     expect(valid).toBe(true)
   })
+
+  it('TC-13: UTF-16 orders supplementary keys before BMP keys above the surrogate range', () => {
+    const obj: Record<string, string> = {}
+    obj['\uE000'] = 'bmp'
+    obj['\u{10000}'] = 'supplementary'
+    expect(cjs(obj)).toBe('{"\u{10000}":"supplementary","\uE000":"bmp"}')
+  })
+
+  it('TC-14: negative-zero-like strings are preserved while numeric -0 normalizes', () => {
+    const obj = { memo: '-0.0', values: ['-0', '-0.00'], n: -0 }
+    expect(cjs(obj)).toBe('{"memo":"-0.0","n":0,"values":["-0","-0.00"]}')
+  })
 })
