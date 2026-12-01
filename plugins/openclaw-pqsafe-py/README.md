@@ -99,7 +99,7 @@ Pre-build and sign a SpendEnvelope for multi-payment reuse. Returns the signed e
 
 #### `skill.query(tx_id)`
 
-Query transaction status. In mock mode, infers rail from `tx_id` prefix.
+Query transaction status in mock mode; the rail is inferred from the `tx_id` prefix. Live API queries are not implemented in v0.1 and return an error.
 
 #### `skill.verify_received(envelope, mldsa_public_key_hex, ...)`
 
