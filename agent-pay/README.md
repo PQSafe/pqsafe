@@ -136,6 +136,8 @@ See [`evm/README.md`](../evm/README.md) for Foundry deploy instructions.
 
 ## Run the demo
 
+For a receiver-side example, run the [offline invoice sandbox](examples/invoice-receiver/README.md). It verifies the buyer’s signature and invoice terms, then shows how a retry after a restart returns the same mock payment receipt.
+
 ```bash
 # Mock mode — no credentials needed
 npm run demo
