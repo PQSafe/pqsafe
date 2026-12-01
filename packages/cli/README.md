@@ -5,7 +5,7 @@ Command-line tool for PQSafe issuers — create, sign, verify, and revoke ML-DSA
 ## Quick start
 
 ```bash
-npm install -g @pqsafe/cli       # or: npx pqsafe ...
+npm install -g @pqsafe/cli       # or: npx @pqsafe/cli ...
 pqsafe keygen                    # one-time setup — generates ~/.pqsafe/issuer_v1_keypair.json
 pqsafe issue --agent travel-bot --max 100 --currency USD --recipients alice,bob
 pqsafe verify ./pqsafe-envelope-travel-bot-1715000000.json
@@ -116,7 +116,7 @@ SpendEnvelopes are authorization tokens for AI agent payments. The security prop
 
 **JCS canonicalization.** The envelope payload is serialized to JSON Canonical Form (RFC 8785) before hashing. This prevents signature-stripping attacks where an attacker reorders JSON keys to produce a byte-identical payload with a different structure.
 
-**SHA-256 pre-hash.** The signer computes `SHA-256(JCS(payload))` and signs the digest, matching the PQSafe Worker verifier exactly. Do not sign raw payload bytes.
+**Raw JCS signing.** The signer signs the UTF-8 bytes of `JCS(payload)` directly, matching the PQSafe Worker verifier exactly. Do not apply a SHA-256 pre-hash.
 
 **Offline key storage.** The issuer secret key lives only at `~/.pqsafe/issuer_<name>_keypair.json` (mode `0600`). It is never bundled with this package, never transmitted to any API, and never logged.
 
