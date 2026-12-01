@@ -4,7 +4,7 @@
 
 PQSafe takes security seriously. If you discover a vulnerability, please report it privately.
 
-**Email:** raymond@pqsafe.xyz. Include “PQSafe security report” in the subject so the maintainer can identify it.
+Use [GitHub’s private reporting form](https://github.com/PQSafe/pqsafe/security/advisories/new) or email raymond@pqsafe.xyz. For email, include “PQSafe security report” in the subject so the maintainer can identify it.
 
 Please include:
 - Description of the issue
