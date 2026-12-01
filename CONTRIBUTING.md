@@ -3,7 +3,7 @@
 Choose the repository that fits your contribution.
 
 - **SDKs, integrations, examples, or docs** belong here. For a proposed payment rail, start with a [public issue](https://github.com/PQSafe/pqsafe/issues) describing the use case and how you would test it in a sandbox. A documentation fix can go straight to a pull request.
-- **Test results for PQSafe’s published AP2 fixtures** belong in [ap2-pq-test-vectors](https://github.com/PQSafe/ap2-pq-test-vectors/blob/main/CONTRIBUTING.md). Include the fixture revision, implementation and version, command, and observed result so another contributor can repeat the check.
+- **Test results for PQSafe’s published AP2 fixtures** belong in [ap2-pq-test-vectors](https://github.com/PQSafe/ap2-pq-test-vectors/blob/main/CONTRIBUTING.md). Include the fixture revision, implementation and version, command, and observed result so another contributor can repeat the check. To check the historical joint AlgoVoi + PQSafe v0 fixture in a clean Python environment, use the [receiver-facing reproduction recipe](docs/reproduce-joint-fixture.md).
 
 Anyone can fork the project and open a pull request. Maintainers review changes before merging them.
 
