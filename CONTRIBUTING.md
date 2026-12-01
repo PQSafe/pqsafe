@@ -1,7 +1,11 @@
 # Contributing to PQSafe AgentPay
 
-Thank you for your interest in PQSafe. This document covers everything you need
-to contribute effectively.
+Choose the repository that fits your contribution.
+
+- **SDKs, integrations, examples, or docs** belong here. For a proposed payment rail, start with a [public issue](https://github.com/PQSafe/pqsafe/issues) describing the use case and how you would test it in a sandbox. A documentation fix can go straight to a pull request.
+- **Test results for PQSafe’s published AP2 fixtures** belong in [ap2-pq-test-vectors](https://github.com/PQSafe/ap2-pq-test-vectors/blob/main/CONTRIBUTING.md). Include the fixture revision, implementation and version, command, and observed result so another contributor can repeat the check.
+
+Anyone can fork the project and open a pull request. Maintainers review changes before merging them.
 
 ---
 
@@ -22,26 +26,16 @@ to contribute effectively.
 **Prerequisites:** Node.js ≥ 20, npm ≥ 10.
 
 ```bash
-git clone https://github.com/PQSafe/pqsafe.git
+git clone https://github.com/YOUR-GITHUB-USERNAME/pqsafe.git
 cd pqsafe/agent-pay
-npm install
-npm test          # 221 ts + 141 forge tests must pass
-npm run typecheck # strict TypeScript — must pass
+npm ci
+npm test
+npm run typecheck
 ```
 
-**Forge (EVM) tests** (requires Foundry):
-
-```bash
-cd ../evm
-forge test
-```
-
-**Run a specific example:**
-
-```bash
-cd agent-pay
-npm run demo:basic
-```
+Fork the repository first and substitute your GitHub username in the clone URL above.
+From the same `agent-pay` directory, run `npm run demo:basic` for the SDK example.
+For contract changes, run `forge test` in the repository's `evm/` directory with Foundry installed.
 
 ---
 
@@ -72,9 +66,8 @@ Keep the subject line ≤ 72 characters. Add a body if the change is non-trivial
 - Test framework: **vitest** (`npm test`)
 - Coverage gate: **≥ 80% line coverage** (`npm run test:coverage`)
 - Forge tests for any EVM contract changes (`forge test`)
-- Canonical JSON edge cases belong in `test/canonical.test.ts`
-- For new rails: add an integration test under `src/rails/<rail>/` using a
-  mocked `fetch`
+- Canonical JSON edge cases belong in `tests/canonicalization.test.ts`
+- For new rails: add a test under `agent-pay/tests/rails/` using a mocked `fetch`
 
 ```bash
 # Full test suite
@@ -120,13 +113,13 @@ TypeScript strict mode is non-negotiable.
 - `feat/<short-name>`
 - `fix/<short-name>`
 - `docs/<short-name>`
-- `security/<short-name>` (ping @raymondchau in the PR body)
+- `security/<short-name>` (coordinate sensitive changes privately first)
 
 ---
 
 ## What we are looking for
 
-- Rail integrations (new payment rails as adapters in `src/rails/`)
+- Rail integrations (new payment rails as adapters in `agent-pay/src/rails/`)
 - Framework plugins (LangChain, CrewAI, Mastra, MCP)
 - Test cases that catch real edge cases (property-based tests with fast-check
   are especially welcome)
@@ -152,12 +145,10 @@ Be kind, be constructive.
 
 **Do not open a public GitHub issue for security vulnerabilities.**
 
-See [SECURITY.md](./SECURITY.md) for the responsible disclosure process and
-contact details. We aim to acknowledge reports within 48 hours.
+See [SECURITY.md](./SECURITY.md) for private contact details and the disclosure timeline.
 
 ---
 
 ## Questions?
 
-Open a [Discussion](https://github.com/PQSafe/pqsafe/discussions) or email
-hello@pqsafe.xyz.
+For public development questions, [open an issue](https://github.com/PQSafe/pqsafe/issues/new).

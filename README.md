@@ -12,6 +12,15 @@ Your AI agents are already moving money. The spend receipts they generate use RS
 
 A human signs a **SpendEnvelope** — a cryptographically bound authorization: *this agent can spend up to $X, to these recipients, for this long*. The agent presents the envelope to execute payments autonomously. No credit card sharing. No prompt injection escape. Full audit trail on Arbitrum.
 
+## Contribute
+
+Anyone can propose a change by opening an issue or sending a pull request from a fork.
+The [contributor guide](CONTRIBUTING.md) explains how to run the SDK tests and where
+to submit payment integrations, documentation, or independent AP2 test results.
+For a first pull request, [help the verifier run newly contributed test cases](https://github.com/PQSafe/ap2-pq-test-vectors/issues/1).
+For the shared payment-mandate fixtures and results from other implementations, see the
+[AP2 interoperability discussion](https://github.com/google-agentic-commerce/AP2/issues/250).
+
 ## Live evidence
 
 | | |

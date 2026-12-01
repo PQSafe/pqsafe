@@ -8,7 +8,8 @@
  * License: Apache-2.0
  */
 
-import { mlDsa65 } from '@noble/post-quantum/ml-dsa'
+import { createHash } from 'node:crypto'
+import { verifySignature } from './dist/lib/signer.js'
 
 export default {
   /**
@@ -16,11 +17,13 @@ export default {
    * @returns {Promise<{ valid: boolean, reason?: string }>}
    */
   async verify({ publicKey, message, signature }) {
-    try {
-      const valid = mlDsa65.verify(publicKey, message, signature)
-      return { valid }
-    } catch (err) {
-      return { valid: false, reason: err instanceof Error ? err.message : String(err) }
-    }
+    // AP2-PQ vectors sign the SHA-256 fingerprint of the canonical mandate.
+    const fingerprint = createHash('sha256').update(message).digest()
+    const valid = verifySignature(
+      fingerprint,
+      Buffer.from(signature).toString('hex'),
+      Buffer.from(publicKey).toString('hex'),
+    )
+    return { valid }
   },
 }
