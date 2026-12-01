@@ -61,7 +61,7 @@ const result = await executeAgentPayment(signed, {
 })
 
 console.log(result.txId)    // e.g. "airwallex-tx-abc123"
-console.log(result.status)  // "success"
+console.log(result.success) // true
 console.log(result.rail)    // "airwallex"
 ```
 
