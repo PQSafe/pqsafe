@@ -19,10 +19,11 @@
 
 ## Testing
 
-- [ ] `npm test` passes (221 ts + 141 forge tests)
+- [ ] `npm test` passes for SDK changes
 - [ ] `npm run typecheck` passes
 - [ ] Coverage remains ≥ 80% (`npm run test:coverage`)
 - [ ] New behaviour is covered by tests
+- [ ] For contract changes, `forge test` passes in `evm/`
 
 ## Security checklist (if touching crypto or envelope logic)
 
