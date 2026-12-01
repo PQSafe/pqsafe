@@ -217,4 +217,10 @@ describe('canonicalJsonString stability', () => {
   it('array with mixed types snapshots', () => {
     expect(canonicalJsonString({ list: [1, 'two', true, null, { x: 3 }] })).toMatchSnapshot()
   })
+
+  it('preserves non-ASCII labels and their array order', () => {
+    expect(canonicalJsonString({ labels: ['Café', '東京', 'Москва'] })).toBe(
+      '{"labels":["Café","東京","Москва"]}',
+    )
+  })
 })
