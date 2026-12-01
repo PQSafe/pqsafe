@@ -97,7 +97,7 @@ wrangler d1 execute pqsafe-ledger --local --file=../migrations/0001_init.sql
 wrangler dev
 ```
 
-Worker runs at `http://localhost:8787`. Update `API_BASE` in `index.html` to test locally.
+Worker runs at `http://localhost:8787`. Update `API_BASE` in `public/index.html` to test locally.
 
 ---
 
