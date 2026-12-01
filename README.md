@@ -15,6 +15,7 @@ A human signs a **SpendEnvelope** — a cryptographically bound authorization: *
 ## Contribute
 
 Anyone can propose a change by opening an issue or sending a pull request from a fork.
+See the [contributor roadmap](ROADMAP.md) for priorities and ways to help.
 The [contributor guide](CONTRIBUTING.md) explains how to run the SDK tests and where
 to submit payment integrations, documentation, or independent AP2 test results.
 For a first pull request, [help the verifier run newly contributed test cases](https://github.com/PQSafe/ap2-pq-test-vectors/issues/1).
