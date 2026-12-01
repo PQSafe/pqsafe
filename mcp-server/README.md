@@ -9,6 +9,7 @@ Cloudflare Worker exposing PQSafe AgentPay as MCP tools for Claude Desktop, Curs
 | `pqsafe_create_envelope` | Build a SpendEnvelope JSON ready for ML-DSA-65 signing |
 | `pqsafe_pay` | Verify a signed envelope and execute a payment via the PQSafe API |
 | `pqsafe_check_balance` | Inspect envelope constraints (max amount, expiry, recipients) without making a payment |
+| `pqsafe_commit_onchain` | Compute envelope and signature identifiers and return operator-backend instructions; does not submit an on-chain transaction |
 
 ## Claude Desktop config
 
@@ -94,7 +95,7 @@ Claude Desktop / Cursor
         |
         | MCP (HTTP POST /mcp)
         v
-pqsafe-mcp.pqsafe.xyz  (this Cloudflare Worker)
+mcp.pqsafe.xyz  (this Cloudflare Worker)
         |
         | REST (HTTPS POST /v1/pay)
         v
