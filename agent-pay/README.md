@@ -75,7 +75,7 @@ console.log(result.rail)              // "airwallex"
 
 - **FIPS 204 ML-DSA-65 signing** — 128-bit post-quantum security; envelopes are quantum-resistant by default
 - **Policy enforcement** — amount ceiling, recipient allowlist, and validity window checked before any payment is dispatched
-- **Replay protection** — 128-bit random nonce per envelope; no envelope can be reused
+- **Replay protection** — `createEnvelope()` generates a 128-bit random nonce; preventing envelope reuse requires callers to record and reject consumed nonces, which the core SDK does not do
 - **Multi-rail dispatch** — PQSafe authorizes; licensed rails (Airwallex live sandbox, Wise, Stripe, USDC on Base, x402) move the money (stubs ready for all except Airwallex)
 - **Arbitrum audit anchoring** — optional on-chain commitment of envelope hash + signature fingerprint for immutable audit trails
 - **Zero key storage** — the SDK never persists private keys; caller injects them per-call
@@ -171,7 +171,7 @@ npm test    # 13 guardrail tests — sign/verify, tamper detection, policy enfor
 ## Security model
 
 - **ML-DSA-65** (NIST FIPS 204) — 128-bit post-quantum security for signing
-- Envelopes are replay-protected by a 128-bit random nonce
+- Envelopes created by `createEnvelope()` include a 128-bit random nonce; the core SDK does not prevent envelope reuse, so callers requiring single use must record and reject consumed nonces
 - Time-bounded by `validFrom` / `validUntil`
 - Recipient allowlist is part of the signed payload — cannot be altered without invalidating the signature
 - The SDK never stores keys — caller provides them per-call
