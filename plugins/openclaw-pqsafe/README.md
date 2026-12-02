@@ -51,7 +51,7 @@ agent.registerSkill(pqsafe)
 
 // Create a mock SignedEnvelope locally in test mode
 const envelope = await pqsafe.invoke('create_envelope', {
-  issuer: 'pq1a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b',
+  issuer: 'pq1a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0',
   agent: 'my-travel-agent-v1',
   maxAmount: 10,
   currency: 'USDC',
