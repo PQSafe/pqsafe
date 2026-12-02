@@ -127,7 +127,7 @@ ML-DSA-65 signing is done entirely in your process using `@noble/post-quantum`. 
 ### Envelope lifecycle
 
 ```
-create_envelope → [agent presents to processor] → consumed (single-use nonce)
+create_envelope → [agent presents to processor] → consumed (consumer-enforced single-use nonce)
       ↓
 revoke_envelope (any time before consumption — immediate, irreversible)
 ```
@@ -139,7 +139,7 @@ The `allowedRecipients` field is included in the signed payload. An agent can on
 `validUntil` is included in the signed payload. AP2-PQ-compatible processors verify both the ML-DSA-65 signature and `now <= validUntil` before executing any payment: the envelope remains valid when `now == validUntil` and expires only when `now > validUntil`. Envelopes cannot be extended after creation.
 
 ### Nonce replay protection
-Each envelope contains a 128-bit CSPRNG nonce. The PQSafe nonce registry (checked via `executeAgentPayment`) rejects any verification attempt for a previously-consumed nonce.
+Each envelope contains a 128-bit CSPRNG nonce. `executeAgentPayment` does not maintain a consumed-nonce registry or reject repeated nonces. The consuming service must enforce single use: durably record each consumed nonce, reject any later presentation of that nonce before executing another payment, and use an atomic check-and-record operation to prevent concurrent reuse.
 
 ---
 
