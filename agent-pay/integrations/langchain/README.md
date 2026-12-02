@@ -55,9 +55,14 @@ const tool = new PQSafePaymentTool({
 })
 ```
 
-Run the example script:
+Build the local core SDK, then run the example script from the repository root of a source checkout:
 
 ```bash
+cd agent-pay
+npm install
+npm run build
+cd integrations/langchain
+npm install
 npx tsx examples/pay-anthropic-credits.ts
 # PQSAFE_MOCK=false npx tsx examples/pay-anthropic-credits.ts  (live)
 ```
