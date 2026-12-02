@@ -19,6 +19,8 @@ No long-lived API keys in your crew definition. No credentials to rotate. The en
 
 ## Install
 
+Requires Python `>=3.10,<3.14`; Python 3.14 and newer are outside the supported range.
+
 ```bash
 pip install crewai-pqsafe
 ```
