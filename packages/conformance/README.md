@@ -174,7 +174,7 @@ jobs:
             PASSED=$(jq -r '.passed' conformance-report.json)
             TOTAL=$(jq -r '.total' conformance-report.json)
             echo "**Vectors passed: ${PASSED}/${TOTAL}**" >> $GITHUB_STEP_SUMMARY
-            jq -r '.failed[] | "- ❌ \(.id) — \(.reason)"' conformance-report.json >> $GITHUB_STEP_SUMMARY 2>/dev/null || echo "✅ All vectors passed." >> $GITHUB_STEP_SUMMARY
+            jq -r '[.results[] | select(.passed == false)] as $failed | if ($failed | length) == 0 then "✅ All vectors passed." else $failed[] | "- ❌ \(.id) — \(.failureReason)" end' conformance-report.json >> $GITHUB_STEP_SUMMARY
           fi
 ```
 
