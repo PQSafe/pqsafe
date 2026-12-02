@@ -79,17 +79,16 @@ Two source packages in this repository use the npm name `@pqsafe/mastra`, but th
 - [`agent-pay/integrations/mastra`](./mastra/README.md) provides `pqsafeToolConfig` and the local/mock-mode `createPQSafeIntegration({ mockMode: true })`.
 - [`plugins/mastra-pqsafe`](../../plugins/mastra-pqsafe/README.md) provides the HTTP integration configured with `createPQSafeIntegration({ apiUrl: 'https://api.pqsafe.xyz/v1' })`.
 
-The following tool example uses `agent-pay/integrations/mastra`:
+The following example uses the published HTTP package:
 
 ```bash
-npm install @pqsafe/mastra @mastra/core
+npm install @pqsafe/mastra
 ```
 
 ```typescript
-import { createTool } from '@mastra/core'
-import { pqsafeToolConfig } from '@pqsafe/mastra'
+import { createPQSafeIntegration } from '@pqsafe/mastra'
 
-const pqsafeTool = createTool(pqsafeToolConfig)
+const pqsafe = createPQSafeIntegration({ apiUrl: 'https://api.pqsafe.xyz/v1' })
 ```
 
 [Full docs](./mastra/README.md)
