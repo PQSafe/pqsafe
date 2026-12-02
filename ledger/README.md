@@ -67,7 +67,10 @@ wrangler secret put LEDGER_API_KEY
 ### 4. Deploy the Worker
 
 ```bash
-cd worker && npm install && wrangler deploy
+cd worker
+npm install
+cd ..
+wrangler deploy
 ```
 
 ### 5. Update the frontend
