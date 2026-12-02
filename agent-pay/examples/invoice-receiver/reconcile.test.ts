@@ -577,3 +577,34 @@ test('equivalent offset and Z timestamps keep paid event and receipt retries ide
   }
   assert.deepEqual(durableCounts(dbPath), { invoices: 1, events: 1, receipts: 1 })
 })
+
+test('duplicate paid event and receipt entries in one batch stay idempotent across reopen', (t) => {
+  const { dbPath, invoiceId, event, receipt } = approvedInvoice(t)
+  let reconciler = new InvoiceReconciler(dbPath)
+  try {
+    const paidEvent = event(
+      'evt-paid-duplicate-in-batch',
+      'payout.transfer.paid',
+      '2026-01-01T00:03:00.000Z',
+    )
+    const paidReceipt = receipt('mock-beneficiary-receipt-duplicate-in-batch')
+    const view = reconciler.replay(
+      invoiceId,
+      [paidEvent, paidEvent],
+      [paidReceipt, paidReceipt],
+    )
+    assert.equal(view.providerStatus, 'paid')
+    assert.equal(view.beneficiarySettlement, 'confirmed')
+    assert.equal(view.confirmedBeneficiarySettlements, 1)
+    assert.equal(view.eventCount, 1)
+    assert.deepEqual(view.manualReviewReasons, [])
+    assert.deepEqual(durableCounts(dbPath), { invoices: 1, events: 1, receipts: 1 })
+    reconciler.close()
+
+    reconciler = new InvoiceReconciler(dbPath)
+    assert.deepEqual(reconciler.reconcile(invoiceId), view)
+  } finally {
+    reconciler.close()
+  }
+  assert.deepEqual(durableCounts(dbPath), { invoices: 1, events: 1, receipts: 1 })
+})
