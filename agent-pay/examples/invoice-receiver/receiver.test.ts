@@ -543,3 +543,40 @@ test('equivalent key-reordered terms retry identically after reopening', (t) => 
     receiver.close()
   }
 })
+
+test('registration survives reopening before authorization and an identical retry', (t) => {
+  const { dbPath } = sandbox(t)
+  const provider = new DeterministicMockProvider()
+  const signed = approval({ nonce: nonce() })
+  const nonceValue = JSON.parse(signed.envelopeJson).nonce as string
+  const terms = termsFor(signed, 'INV-REGISTERED-RESTART')
+
+  let receiver = new InvoiceReceiver(dbPath, receiverConfig(), { provider, now: () => NOW })
+  receiver.registerInvoice(nonceValue, terms)
+  assert.equal(provider.calls, 0)
+  assert.deepEqual(durableCounts(dbPath, terms.invoiceId), {
+    authorizations: 0,
+    events: 0,
+  })
+  receiver.close()
+
+  receiver = new InvoiceReceiver(dbPath, receiverConfig(), { provider, now: () => NOW + 30 })
+  try {
+    const first = receiver.receive(signed, terms)
+    assert.equal(first.authorization.decision, 'authorized')
+    assert.equal(first.providerEvent.eventType, 'deposit.accepted')
+    assert.equal(first.providerEvent.status, 'accepted')
+    assert.deepEqual(first.settlement, { status: 'pending' })
+
+    const retry = receiver.receive(signed, terms)
+    assert.deepEqual(retry, first)
+    assert.equal(canonicalJsonString(retry), canonicalJsonString(first))
+    assert.equal(provider.calls, 1, 'the initial receive and retry must share one provider call')
+    assert.deepEqual(durableCounts(dbPath, terms.invoiceId), {
+      authorizations: 1,
+      events: 1,
+    })
+  } finally {
+    receiver.close()
+  }
+})
