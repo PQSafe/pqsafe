@@ -530,3 +530,22 @@ test('a later mismatch rolls back the whole replay batch and permits a valid ret
   }
   assert.deepEqual(durableCounts(dbPath), { invoices: 1, events: 1, receipts: 0 })
 })
+
+test('reconcile before replay returns an empty view without persisting rows', (t) => {
+  const { dbPath, invoiceId } = approvedInvoice(t)
+  const reconciler = new InvoiceReconciler(dbPath)
+  try {
+    const view = reconciler.reconcile(invoiceId)
+    assert.ok(view)
+    assert.equal(view.providerStatus, null)
+    assert.equal(view.providerReportedPaid, false)
+    assert.equal(view.receiptId, null)
+    assert.equal(view.beneficiarySettlement, 'pending')
+    assert.equal(view.confirmedBeneficiarySettlements, 0)
+    assert.equal(view.eventCount, 0)
+    assert.deepEqual(view.manualReviewReasons, [])
+  } finally {
+    reconciler.close()
+  }
+  assert.deepEqual(durableCounts(dbPath), { invoices: 0, events: 0, receipts: 0 })
+})
