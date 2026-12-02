@@ -29,6 +29,7 @@ from crewai_pqsafe import PQSafePaymentTool
 finance_agent = Agent(
     role="Finance Agent",
     goal="Process approved supplier payments",
+    backstory="You pay invoices pre-authorized via PQSafe SpendEnvelopes.",
     tools=[PQSafePaymentTool(mock_mode=True)],
 )
 ```
