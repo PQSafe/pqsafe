@@ -2,7 +2,6 @@
 
 LangChain integration for [PQSafe AgentPay](https://pqsafe.xyz) — post-quantum safe payments for AI agents.
 
-[![npm version](https://img.shields.io/npm/v/@pqsafe/agent-pay-langchain.svg)](https://www.npmjs.com/package/@pqsafe/agent-pay-langchain)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
 ## What it does
@@ -13,9 +12,7 @@ No centralized API key. The envelope IS the authorization.
 
 ## Install
 
-```bash
-npm install @pqsafe/agent-pay-langchain @langchain/core langchain
-```
+`@pqsafe/agent-pay-langchain` is not currently available from npm. Use a source checkout and follow the local core SDK build and integration installation commands under [Mock mode](#mock-mode).
 
 ## Usage
 
