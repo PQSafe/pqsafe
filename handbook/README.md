@@ -22,7 +22,7 @@ npm install markdown-it gray-matter
 3. **Create `handbook/build.mjs`**:
 
 ```javascript
-import { readFileSync, writeFileSync, mkdirSync } from "fs";
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from "fs";
 import MarkdownIt from "markdown-it";
 import matter from "gray-matter";
 
@@ -55,6 +55,7 @@ const html = `<!DOCTYPE html>
 
 mkdirSync("dist/handbook", { recursive: true });
 writeFileSync("dist/handbook/index.html", html);
+copyFileSync("handbook/style.css", "dist/handbook/style.css");
 console.log("Handbook built: dist/handbook/index.html");
 ```
 
