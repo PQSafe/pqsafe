@@ -35,15 +35,21 @@ AI agents are increasingly authorized to spend real money — booking travel, pa
 npm install @pqsafe/openclaw @pqsafe/agent-pay
 ```
 
+For local development without ML-DSA keys or network calls:
+
+```bash
+export PQSAFE_TEST_MODE=true
+```
+
 ```typescript
-import { createPQSafeOpenClawSkill, type CreateEnvelopeOutput } from '@pqsafe/openclaw'
+import { createPQSafeOpenClawSkill, type CreateEnvelopeOutput, type VerifyEnvelopeOutput } from '@pqsafe/openclaw'
 
 const pqsafe = createPQSafeOpenClawSkill()
 
 // Register with your OpenClaw agent
 agent.registerSkill(pqsafe)
 
-// Create a SpendEnvelope (signing is done locally — secret key never leaves your env)
+// Create a mock SignedEnvelope locally in test mode
 const envelope = await pqsafe.invoke('create_envelope', {
   issuer: 'pq1a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b',
   agent: 'my-travel-agent-v1',
@@ -56,7 +62,18 @@ const envelope = await pqsafe.invoke('create_envelope', {
   dsaPublicKey: process.env.PQSAFE_DSA_PUBLIC_KEY,  // 1952 bytes, hex-encoded
 }) as CreateEnvelopeOutput
 
-// Pass the SignedEnvelope to executeAgentPayment
+// Verify locally with the plugin (returns { valid: true, ... } in test mode)
+const verification = await pqsafe.invoke('verify_envelope', {
+  envelope,
+}) as VerifyEnvelopeOutput
+console.log(verification.valid) // true
+```
+
+### Real payment execution
+
+Real execution is separate from the no-key test-mode flow. Unset `PQSAFE_TEST_MODE`, create the envelope with real ML-DSA keys, and then pass the `SignedEnvelope` to `executeAgentPayment`:
+
+```typescript
 import { executeAgentPayment } from '@pqsafe/agent-pay'
 const result = await executeAgentPayment(envelope, {
   recipient: '0xdeadbeef...',
@@ -72,12 +89,6 @@ const result = await executeAgentPayment(envelope, {
 | `PQSAFE_DSA_SECRET_KEY` | Yes (prod) | Hex-encoded ML-DSA-65 secret key (4032 B = 8064 hex chars) |
 | `PQSAFE_DSA_PUBLIC_KEY` | Yes (prod) | Hex-encoded ML-DSA-65 public key (1952 B = 3904 hex chars) |
 | `PQSAFE_TEST_MODE` | No | Set to `true` to use mock mode — no real keys or network calls |
-
-For local development without ML-DSA keys:
-
-```bash
-export PQSAFE_TEST_MODE=true
-```
 
 ---
 
