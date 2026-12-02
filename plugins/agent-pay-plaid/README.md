@@ -70,6 +70,8 @@ PLAID_SECRET=your-sandbox-secret
 PQSAFE_TEST_MODE=true   # skip real API calls during dev
 ```
 
+With `PQSAFE_TEST_MODE=true`, `protectedTransfer` is an offline smoke path. It parses the envelope JSON locally and still checks expiry, amount, and the allowlist, but skips API signature verification and nonce recording. The transfer response is stubbed and the audit URL is a mock; no ledger entry is written.
+
 **Note:** The Plaid API call inside `protectedTransfer` is currently **stubbed** with a mock response. Replace the stub in `src/transfer.ts` (see the `TODO(raymond)` comment) with the real Plaid Node SDK call once you have sandbox credentials.
 
 ## API
@@ -89,7 +91,7 @@ Returns `{ protectedTransfer, verifyPlaidWebhook }`.
 
 ### `client.protectedTransfer(input)`
 
-Runs the 6-step authorization sequence before calling Plaid `/transfer/create`:
+In non-test mode, runs the 6-step authorization sequence before calling Plaid `/transfer/create`:
 
 1. Verify SpendEnvelope ML-DSA-65 signature via `api.pqsafe.xyz/v1/mandates/verify`
 2. Assert `amount.value ≤ envelope.maxAmount`
