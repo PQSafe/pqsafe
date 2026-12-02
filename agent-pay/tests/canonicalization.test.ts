@@ -207,4 +207,19 @@ describe('RFC 8785 JCS canonicalization', () => {
     obj['\u{10000}'] = 'supplementary'
     expect(cjb(obj)).toEqual(new TextEncoder().encode('{"\u{10000}":"supplementary","":"bmp"}'))
   })
+
+  it('TC-18: ECMAScript fixed-notation and exponent thresholds are preserved', () => {
+    const cases = [
+      ['1e-6', '{"n":0.000001}'],
+      ['1e-7', '{"n":1e-7}'],
+      ['1e20', '{"n":100000000000000000000}'],
+      ['1e21', '{"n":1e+21}'],
+    ] as const
+
+    for (const [input, expected] of cases) {
+      const value = JSON.parse(`{"n":${input}}`)
+      expect(cjs(value)).toBe(expected)
+      expect(cjb(value)).toEqual(new TextEncoder().encode(expected))
+    }
+  })
 })
