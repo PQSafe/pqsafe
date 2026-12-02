@@ -38,7 +38,7 @@ export default {
 npx pqsafe-conformance --impl ./my-verifier.js
 ```
 
-**Expected output (all 6 passing):**
+**Expected output using the canonical fixtures (all 6 passing):**
 
 ```
 TAP version 14
@@ -56,6 +56,8 @@ ok 6 - tc1-neg-tampered-payload — negative: tampered payload rejected
 
 # All 6 tests passed
 ```
+
+With `--fixtures-url`, an incomplete custom fixture may contain entries that lack either `jcs_base64url` or `mldsa_sig_base64url`; these entries are omitted rather than executed. In the JSON report, `report.total` and `report.results` cover only executed vectors, while `report.skipped` counts the omitted fixture entries.
 
 ---
 
