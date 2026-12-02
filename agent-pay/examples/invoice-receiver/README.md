@@ -46,6 +46,11 @@ Node 22 may print an `ExperimentalWarning` for `node:sqlite`.
    persisted receipt without calling the provider again, including after the
    database is closed and reopened.
 
+The sandbox uses two-decimal currencies: `maxAmount` is multiplied by 100 and
+must have at most two decimal places, so `amountMinor` represents hundredths of
+the major currency unit. For example, `49.99` corresponds to `amountMinor: 4999`.
+A cap with more than two decimal places is rejected as `INVALID_APPROVAL`.
+
 The demo uses a fixed synthetic seed for reproducibility. This is not key
 persistence or key management for production.
 
