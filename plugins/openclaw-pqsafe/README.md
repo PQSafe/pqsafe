@@ -149,11 +149,11 @@ Each envelope contains a 128-bit CSPRNG nonce. `executeAgentPayment` does not ma
 |------|-------------|----------------|
 | `airwallex` | Airwallex multi-currency transfers | **LIVE sandbox** |
 | `wise` | Wise international transfers | **LIVE sandbox** |
-| `stripe` | Stripe payment processing | Mock-ready |
-| `usdc-base` | USDC on Base L2 | Mock-ready |
+| `stripe` | Stripe payment processing | **Adapter-backed — Stripe test mode** |
+| `usdc-base` | USDC on Base L2 | **Adapter-backed — Base Sepolia testnet** |
 | `x402` | HTTP 402 micropayment standard | Mock-ready |
 
-Live sandbox rails (Airwallex, Wise) support real test-mode transactions with sandbox credentials. Mock-ready rails execute against local stubs — full sandbox integration is in progress.
+Live sandbox rails (Airwallex, Wise) support real test-mode transactions with sandbox credentials. Stripe uses adapter-backed Stripe test mode, USDC-Base uses the Base Sepolia testnet, and x402 uses a local mock server with simulated payment proof.
 
 ---
 
