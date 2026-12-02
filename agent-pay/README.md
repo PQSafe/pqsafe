@@ -36,13 +36,17 @@ npm install @pqsafe/agent-pay
 
 ## Quickstart
 
+Run with `PQSAFE_MOCK_MODE=1` to use the offline mock rail.
+
 ```typescript
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js'
 import { createEnvelope, signEnvelope, executeAgentPayment } from '@pqsafe/agent-pay'
 
+const { secretKey: dsaSecretKey, publicKey: dsaPublicKey } = ml_dsa65.keygen()
+
 // 1. Operator issues a scoped envelope
 const envelope = createEnvelope({
-  issuer: 'pq1a1b2c3d...',           // PQSafe address
+  issuer: 'pq1a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0', // Synthetic 20-byte PQSafe address
   agent: 'supplier-bot-v1',
   maxAmount: 200,
   currency: 'USD',
@@ -60,9 +64,9 @@ const result = await executeAgentPayment(signed, {
   memo: 'Invoice #42',
 })
 
-console.log(result.txId)    // e.g. "airwallex-tx-abc123"
-console.log(result.success) // true
-console.log(result.rail)    // "airwallex"
+console.log(result.txId)              // e.g. "awx_sbx_..."
+console.log('success:', result.success) // success: true
+console.log(result.rail)              // "airwallex"
 ```
 
 ---
