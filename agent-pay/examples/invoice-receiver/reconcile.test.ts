@@ -608,3 +608,27 @@ test('duplicate paid event and receipt entries in one batch stay idempotent acro
   }
   assert.deepEqual(durableCounts(dbPath), { invoices: 1, events: 1, receipts: 1 })
 })
+
+test('mixed failed and cancelled history stays manual review across reopen', (t) => {
+  const { dbPath, invoiceId, event } = approvedInvoice(t)
+  let reconciler = new InvoiceReconciler(dbPath)
+  try {
+    const view = reconciler.replay(invoiceId, [
+      event('evt-failed-mixed-terminal', 'payout.transfer.failed', '2026-01-01T00:02:00.000Z'),
+      event('evt-cancelled-mixed-terminal', 'payout.transfer.cancelled', '2026-01-01T00:03:00.000Z'),
+    ])
+    assert.equal(view.providerStatus, 'failed')
+    assert.equal(view.providerReportedPaid, false)
+    assert.equal(view.beneficiarySettlement, 'manual_review')
+    assert.deepEqual(view.manualReviewReasons, ['CONTRADICTORY_PROVIDER_HISTORY'])
+    assert.equal(view.confirmedBeneficiarySettlements, 0)
+    assert.equal(view.eventCount, 2)
+    reconciler.close()
+
+    reconciler = new InvoiceReconciler(dbPath)
+    assert.deepEqual(reconciler.reconcile(invoiceId), view)
+  } finally {
+    reconciler.close()
+  }
+  assert.deepEqual(durableCounts(dbPath), { invoices: 1, events: 2, receipts: 0 })
+})
