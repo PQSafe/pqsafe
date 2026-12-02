@@ -89,6 +89,7 @@ Input:
 
 Output:
 - `success`, `txId`, `rail`, `amount`, `currency`, `recipient`, `executedAt`
+- `mockMode` (optional) — `true` for synthetic mock results; omitted from non-mock results
 - `error` (if failed)
 
 ## Related
