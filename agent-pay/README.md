@@ -152,7 +152,7 @@ npm run demo
 # Live Airwallex sandbox
 export AIRWALLEX_CLIENT_ID=<your sandbox client id>
 export AIRWALLEX_API_KEY=<your sandbox api key>
-export AIRWALLEX_ENV=demo
+export AIRWALLEX_ENV=sandbox
 npm run demo
 
 # Claude multi-agent + Arbitrum demo
