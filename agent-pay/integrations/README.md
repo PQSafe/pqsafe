@@ -74,6 +74,13 @@ Tools exposed: `pqsafe.create_envelope`, `pqsafe.verify_envelope`, `pqsafe.execu
 
 ## Mastra *(experimental)*
 
+Two source packages in this repository use the npm name `@pqsafe/mastra`, but their APIs are not interchangeable:
+
+- [`agent-pay/integrations/mastra`](./mastra/README.md) provides `pqsafeToolConfig` and the local/mock-mode `createPQSafeIntegration({ mockMode: true })`.
+- [`plugins/mastra-pqsafe`](../../plugins/mastra-pqsafe/README.md) provides the HTTP integration configured with `createPQSafeIntegration({ apiUrl: 'https://api.pqsafe.xyz/v1' })`.
+
+The following tool example uses `agent-pay/integrations/mastra`:
+
 ```bash
 npm install @pqsafe/mastra @mastra/core
 ```
@@ -113,14 +120,14 @@ wallet (PQSafe extension)
 
 ## Mock mode
 
-Every integration supports mock mode — runnable with zero credentials:
+The integrations below support mock mode — runnable with zero credentials:
 
 | Framework | How to enable |
 |---|---|
 | LangChain | `new PQSafePaymentTool({ envelope, mockMode: true })` |
 | CrewAI | `PQSafePaymentTool(mock_mode=True)` |
 | MCP | `pqsafe.execute_payment` with `mock_mode: true` |
-| Mastra | `createPQSafeIntegration({ mockMode: true })` |
+| Mastra (`agent-pay/integrations/mastra`) | `createPQSafeIntegration({ mockMode: true })` |
 
 ## Core SDK
 
