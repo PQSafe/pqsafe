@@ -105,7 +105,8 @@ Worker runs at `http://localhost:8787`. Update `API_BASE` in `public/index.html`
 
 See [`public/api.md`](public/api.md) for full API reference and SDK integration snippet.
 
-The SDK calls `POST /v1/log` after each payment when the issuer sets `ledgerOptIn: true`.
+The SDK calls `POST /v1/log` after each payment when the issuer sets the `PQSAFE_LEDGER_URL` environment variable.
+`PQSAFE_LEDGER_API_KEY` is optional and supplies the request API key.
 The envelope hash and agent ID hash are computed client-side before transmission — the server never sees raw identifiers.
 
 ---
