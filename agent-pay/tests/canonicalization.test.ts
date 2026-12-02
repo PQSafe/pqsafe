@@ -192,4 +192,12 @@ describe('RFC 8785 JCS canonicalization', () => {
       expect(() => cjb(value), `canonicalJsonBytes should reject top-level ${kind}`).toThrow(message)
     }
   })
+
+  it('TC-16: both helpers reject circular references', () => {
+    const circular: Record<string, unknown> = { value: 1 }
+    circular.self = circular
+
+    expect(() => cjs(circular)).toThrow()
+    expect(() => cjb(circular)).toThrow()
+  })
 })
