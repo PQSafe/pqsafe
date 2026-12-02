@@ -27,8 +27,9 @@ Anyone can fork the project and open a pull request. Maintainers review changes 
 
 ```bash
 git clone https://github.com/YOUR-GITHUB-USERNAME/pqsafe.git
-cd pqsafe/agent-pay
+cd pqsafe
 npm ci
+cd agent-pay
 npm test
 npm run typecheck
 ```
