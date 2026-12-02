@@ -5,7 +5,13 @@ Command-line tool for PQSafe issuers — create, sign, verify, and revoke ML-DSA
 ## Quick start
 
 ```bash
-npm install -g @pqsafe/cli       # or: npx @pqsafe/cli ...
+# From a clean checkout:
+cd packages/cli
+npm install
+npm run build
+npm link
+pqsafe --help
+
 pqsafe keygen                    # one-time setup — generates ~/.pqsafe/issuer_v1_keypair.json
 pqsafe issue --agent travel-bot --max 100 --currency USD --recipients alice,bob
 pqsafe verify ./pqsafe-envelope-travel-bot-1715000000.json
