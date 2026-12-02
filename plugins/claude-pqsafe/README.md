@@ -75,7 +75,7 @@ Revoke if the agent goes off-script:
 | `crewai-pqsafe` | CrewAI multi-agent orchestration |
 | `@pqsafe/mcp-server` | Production runtime — universal MCP tool, works in any MCP-aware client |
 
-All surfaces wrap the same core `@pqsafe/agent-pay` library. Same signatures, same audit ledger, same FIDO AP2-PQ profile.
+Local TypeScript SDK wrappers such as `@pqsafe/openclaw` wrap the core `@pqsafe/agent-pay` library. The `langchain-pqsafe` and `crewai-pqsafe` plugins are HTTP integrations that call the PQSafe REST API directly rather than depending on or locally invoking an SDK. Same signatures, same audit ledger, same FIDO AP2-PQ profile.
 
 ## Truth-guards
 
