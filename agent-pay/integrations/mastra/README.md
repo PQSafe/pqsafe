@@ -30,6 +30,8 @@ const pqsafeTool = createTool(pqsafeToolConfig)
 import { createPQSafeIntegration } from '@pqsafe/mastra'
 
 const pqsafe = createPQSafeIntegration({ mockMode: true })
+// Mock mode bypasses SDK signature, schema, temporal, recipient-allowlist,
+// and amount-ceiling enforcement; success does not prove envelope authorization.
 
 // Inside any Mastra workflow step:
 const result = await pqsafe.pay(context.signedEnvelope, {
@@ -44,6 +46,8 @@ const result = await pqsafe.pay(context.signedEnvelope, {
 ```typescript
 const pqsafe = createPQSafeIntegration({ mockMode: true })
 // No credentials needed — returns synthetic txId
+// Only non-mock calls invoke executeAgentPayment; mock mode bypasses SDK
+// signature, schema, temporal, recipient-allowlist, and amount-ceiling enforcement.
 ```
 
 Run the example:
