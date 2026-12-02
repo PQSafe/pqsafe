@@ -81,10 +81,12 @@ Once connected, Claude can:
 
 ## Mock mode
 
-All tools support mock mode — no credentials or payment rails needed:
+Credential-free local operations are distinct from mock payment execution:
 
 - `pqsafe.create_envelope`: omit `secret_key_hex` → generates throw-away test keypair
-- `pqsafe.execute_payment`: set `mock_mode: true` → returns synthetic `txId`
+- `pqsafe.verify_envelope`: verifies the signature, schema, and temporal validity locally
+- `pqsafe.get_envelope_status`: parses `envelope_json` and inspects its status locally; it does not authenticate the envelope or signature
+- `pqsafe.execute_payment`: set `mock_mode: true` → returns synthetic `txId` without calling a payment rail
 
 ## Dev / inspect
 
