@@ -76,7 +76,7 @@ console.log(result.rail)              // "airwallex"
 - **FIPS 204 ML-DSA-65 signing** — 128-bit post-quantum security; envelopes are quantum-resistant by default
 - **Policy enforcement** — amount ceiling, recipient allowlist, and validity window checked before any payment is dispatched
 - **Replay protection** — `createEnvelope()` generates a 128-bit random nonce; preventing envelope reuse requires callers to record and reject consumed nonces, which the core SDK does not do
-- **Multi-rail dispatch** — PQSafe authorizes; licensed rails (Airwallex live sandbox, Wise, Stripe, USDC on Base, x402) move the money (stubs ready for all except Airwallex)
+- **Multi-rail dispatch** — PQSafe authorizes; adapter-backed rails cover Airwallex live sandbox, Wise sandbox, Stripe test mode, USDC on Base Sepolia testnet, and x402 via a local mock server with simulated payment proof
 - **Arbitrum audit anchoring** — optional on-chain commitment of envelope hash + signature fingerprint for immutable audit trails
 - **Zero key storage** — the SDK never persists private keys; caller injects them per-call
 - **Vitest suite** — includes sign/verify, tamper detection, policy enforcement, temporal expiry, and other coverage
@@ -89,10 +89,10 @@ console.log(result.rail)              // "airwallex"
 | Rail | Status | Notes |
 |---|---|---|
 | `airwallex` | **Live sandbox** | OAuth2 client-credentials + `/transfers/create`. Real transfers verified — see [DEMO_RECEIPTS.md](DEMO_RECEIPTS.md) |
-| `wise` | Stub | Wise Business API |
-| `stripe` | Stub | Stripe PaymentIntents |
-| `usdc-base` | Stub | Coinbase CDP / viem on Base |
-| `x402` | Stub | HTTP 402 micropayment protocol |
+| `wise` | **Adapter-backed — Wise sandbox** | Wise Business API — [demo guide](demo/WISE_SANDBOX.md) |
+| `stripe` | **Adapter-backed — Stripe test mode** | Stripe PaymentIntents — [demo guide](demo/STRIPE_SANDBOX.md) |
+| `usdc-base` | **Adapter-backed — Base Sepolia testnet** | Coinbase CDP / viem on Base — [demo guide](demo/USDC_SEPOLIA.md) |
+| `x402` | **Adapter-backed — local mock** | HTTP 402 micropayment protocol with simulated payment proof — [demo guide](demo/X402_DEMO.md) |
 
 ---
 
