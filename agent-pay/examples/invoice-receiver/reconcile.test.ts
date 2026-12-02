@@ -474,3 +474,30 @@ test('equivalent paid event and receipt timestamps stay idempotent across reopen
   }
   assert.deepEqual(durableCounts(dbPath), { invoices: 1, events: 1, receipts: 1 })
 })
+
+test('strictly later SENT after confirmed PAID requires manual review across reopen', (t) => {
+  const { dbPath, invoiceId, event, receipt } = approvedInvoice(t)
+  let reconciler = new InvoiceReconciler(dbPath)
+  try {
+    let view = reconciler.replay(invoiceId, [
+      event('evt-paid-before-late-sent', 'payout.transfer.paid', '2026-01-01T00:03:00.000Z'),
+    ], [receipt('mock-beneficiary-receipt-late-sent')])
+    assert.equal(view.providerStatus, 'paid')
+    assert.equal(view.beneficiarySettlement, 'confirmed')
+    assert.equal(view.confirmedBeneficiarySettlements, 1)
+    reconciler.close()
+
+    reconciler = new InvoiceReconciler(dbPath)
+    view = reconciler.replay(invoiceId, [
+      event('evt-sent-after-paid', 'payout.transfer.sent', '2026-01-01T00:04:00.000Z'),
+    ])
+    assert.equal(view.providerStatus, 'paid')
+    assert.equal(view.beneficiarySettlement, 'manual_review')
+    assert.equal(view.confirmedBeneficiarySettlements, 0)
+    assert.deepEqual(view.manualReviewReasons, ['CONTRADICTORY_PROVIDER_HISTORY'])
+    assert.equal(view.eventCount, 2)
+  } finally {
+    reconciler.close()
+  }
+  assert.deepEqual(durableCounts(dbPath), { invoices: 1, events: 2, receipts: 1 })
+})
