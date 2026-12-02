@@ -86,7 +86,7 @@ Credential-free local operations are distinct from mock payment execution:
 - `pqsafe.create_envelope`: omit `secret_key_hex` → generates throw-away test keypair
 - `pqsafe.verify_envelope`: verifies the signature, schema, and temporal validity locally
 - `pqsafe.get_envelope_status`: parses `envelope_json` and inspects its status locally; it does not authenticate the envelope or signature
-- `pqsafe.execute_payment`: set `mock_mode: true` → returns synthetic `txId` without calling a payment rail
+- `pqsafe.execute_payment`: set `mock_mode: true` → still verifies the signature, schema, and temporal validity and enforces the recipient allowlist and amount ceiling before returning a synthetic `txId`; mock execution is not authorization-free, skips the live-mode path, and does not call a payment rail
 
 ## Dev / inspect
 
