@@ -5,7 +5,7 @@ Hosted at `ledger.pqsafe.xyz`.
 
 ## What it is
 
-Every PQSafe AgentPay transfer that opts in is logged here with anonymized metadata:
+PQSafe AgentPay transfers that opt in can be logged here with anonymized metadata. Logging is best-effort, so an opted-in transfer is not guaranteed to appear in the ledger:
 - Envelope hash (SHA-256 — no contents recoverable)
 - Agent identifier hash (SHA-256)
 - Payment rail (Airwallex, Wise, Stripe, USDC/Base, x402)
@@ -107,6 +107,7 @@ See [`public/api.md`](public/api.md) for full API reference and SDK integration 
 
 The SDK calls `POST /v1/log` after each payment when the issuer sets the `PQSAFE_LEDGER_URL` environment variable.
 `PQSAFE_LEDGER_API_KEY` is optional and supplies the request API key.
+Submission is best-effort. If `PQSAFE_LEDGER_URL` is unset, submission is a no-op. HTTP and network failures return `false` from `submitToLedger()` and do not interrupt payment execution; fire-and-forget auto-submission also swallows submission failures. An opted-in transfer can therefore be absent from the ledger.
 The envelope hash and agent ID hash are computed client-side before transmission — the server never sees raw identifiers.
 
 ---
