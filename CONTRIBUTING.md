@@ -23,7 +23,7 @@ Anyone can fork the project and open a pull request. Maintainers review changes 
 
 ## Development setup
 
-**Prerequisites:** Node.js ≥ 20, npm ≥ 10.
+**Prerequisites:** Node.js ≥ 20, npm ≥ 10. The offline invoice receiver tests require Node.js ≥ 22.13 for `node:sqlite`.
 
 ```bash
 git clone https://github.com/YOUR-GITHUB-USERNAME/pqsafe.git
@@ -71,7 +71,7 @@ Keep the subject line ≤ 72 characters. Add a body if the change is non-trivial
 - For new rails: add a test under `agent-pay/tests/rails/` using a mocked `fetch`
 
 ```bash
-# Full test suite
+# Vitest suite
 npm test
 
 # Coverage report
@@ -79,6 +79,13 @@ npm run test:coverage
 
 # Watch mode (during development)
 npm run test:watch
+```
+
+`npm test` does not include the [offline invoice receiver example tests](agent-pay/examples/invoice-receiver/README.md#regression-coverage). Run both suites separately from `agent-pay/` with Node.js ≥ 22.13; they run offline without credentials:
+
+```bash
+npm run test:example:invoice-receiver
+npx --no-install tsx --test examples/invoice-receiver/reconcile.test.ts
 ```
 
 ---
