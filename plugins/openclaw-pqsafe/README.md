@@ -136,7 +136,7 @@ revoke_envelope (any time before consumption — immediate, irreversible)
 The `allowedRecipients` field is included in the signed payload. An agent can only pay recipients explicitly listed in the envelope — even if the agent is compromised, it cannot redirect payments to unapproved destinations.
 
 ### Expiry enforcement
-`validUntil` is included in the signed payload. AP2-PQ-compatible processors verify both the ML-DSA-65 signature and `validUntil > now` before executing any payment. Envelopes cannot be extended after creation.
+`validUntil` is included in the signed payload. AP2-PQ-compatible processors verify both the ML-DSA-65 signature and `now <= validUntil` before executing any payment: the envelope remains valid when `now == validUntil` and expires only when `now > validUntil`. Envelopes cannot be extended after creation.
 
 ### Nonce replay protection
 Each envelope contains a 128-bit CSPRNG nonce. The PQSafe nonce registry (checked via `executeAgentPayment`) rejects any verification attempt for a previously-consumed nonce.
