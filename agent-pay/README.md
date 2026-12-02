@@ -79,7 +79,7 @@ console.log(result.rail)              // "airwallex"
 - **Multi-rail dispatch** — PQSafe authorizes; licensed rails (Airwallex live sandbox, Wise, Stripe, USDC on Base, x402) move the money (stubs ready for all except Airwallex)
 - **Arbitrum audit anchoring** — optional on-chain commitment of envelope hash + signature fingerprint for immutable audit trails
 - **Zero key storage** — the SDK never persists private keys; caller injects them per-call
-- **13 guardrail tests** — sign/verify, tamper detection, policy enforcement, temporal expiry
+- **Vitest suite** — includes sign/verify, tamper detection, policy enforcement, temporal expiry, and other coverage
 - **ESM + CJS builds** — works in Node.js, edge runtimes, and bundlers
 
 ---
@@ -166,7 +166,7 @@ See [DEMO_RECEIPTS.md](DEMO_RECEIPTS.md) for verified sandbox transfer IDs with 
 ## Tests
 
 ```bash
-npm test    # 13 guardrail tests — sign/verify, tamper detection, policy enforcement
+npm test    # Run the Vitest suite
 ```
 
 ---
