@@ -224,3 +224,11 @@ describe('canonicalJsonString stability', () => {
     )
   })
 })
+
+describe('canonicalJsonBytes UTF-8 stability', () => {
+  it('encodes non-ASCII labels and their array order as exact UTF-8 bytes', () => {
+    expect(canonicalJsonBytes({ labels: ['Café', '東京', 'Москва'] })).toEqual(
+      new TextEncoder().encode('{"labels":["Café","東京","Москва"]}'),
+    )
+  })
+})
