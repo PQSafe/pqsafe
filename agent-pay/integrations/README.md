@@ -91,7 +91,7 @@ import { createPQSafeIntegration } from '@pqsafe/mastra'
 const pqsafe = createPQSafeIntegration({ apiUrl: 'https://api.pqsafe.xyz/v1' })
 ```
 
-[Full docs](./mastra/README.md)
+[Full docs](../../plugins/mastra-pqsafe/README.md)
 
 ---
 
