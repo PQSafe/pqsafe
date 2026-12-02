@@ -89,15 +89,11 @@ result = pay(signed, recipient="...", amount=10.0)
 # After (hosted API — no SDK install needed)
 import httpx
 resp = httpx.post("https://api.pqsafe.xyz/v1/pay", json={
-    "signedEnvelope": {
-        "envelopeJson": signed.envelope_json,
-        "signature": signed.signature,
-        "dsaPublicKey": signed.dsa_public_key,
-    },
-    "request": {
-        "recipient": "...",
-        "amount": 10.0,
-    },
+    "envelope_json": signed.envelope_json,
+    "signature": signed.signature,
+    "dsaPublicKey": signed.dsa_public_key,
+    "recipient": "...",
+    "amount": 10.0,
 })
 ```
 
