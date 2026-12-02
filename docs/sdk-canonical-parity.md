@@ -107,3 +107,35 @@ PY
 ```
 
 The command prints `{"memo":"0"}`. By contrast, current TypeScript produces `{"memo":"-0.0"}`; its [positive canonicalization test](../agent-pay/tests/canonicalization.test.ts) also covers preservation of negative-zero-like strings alongside numeric `-0` normalization. Do not use the Python string result as evidence that the cross-SDK discrepancy has been resolved.
+
+## Current-source warning: exponent spelling
+
+The `{"n":1e-7}` input also produces different bytes in the current source; this discrepancy has not been fixed. This is distinct from the whole-valued-float difference above: both SDKs serialize a non-integer JSON number in exponent notation, but they spell the exponent differently. The current [TypeScript implementation](../agent-pay/src/canonical.ts) delegates to `canonicalize`, which uses ECMAScript number formatting and produces `1e-7`. Python's `json.loads` produces a `float`, and the current [Python implementation](../python-sdk/src/pqsafe/canonical.py) passes it to `canonicaljson`, which preserves Python's exponent spelling and produces `1e-07`. The subsequent `_normalize_neg_zero` pass does not affect this positive number.
+
+With the repository dependencies and the Python SDK from this checkout installed, run these benign offline reproducers from the repository root. The TypeScript command prints `{"n":1e-7}` and asserts the current result:
+
+```sh
+node --import tsx --input-type=module - <<'JS'
+import assert from 'node:assert/strict';
+import { canonicalJsonString } from './agent-pay/src/canonical.ts';
+
+const result = canonicalJsonString(JSON.parse('{"n":1e-7}'));
+console.log(result);
+assert.equal(result, '{"n":1e-7}');
+JS
+```
+
+The Python command prints `{"n":1e-07}` and asserts the current result:
+
+```sh
+python - <<'PY'
+import json
+from pqsafe.canonical import canonical_json_string
+
+result = canonical_json_string(json.loads('{"n":1e-7}'))
+print(result)
+assert result == '{"n":1e-07}'
+PY
+```
+
+The existing [positive TypeScript test](../agent-pay/tests/canonicalization.test.ts) already asserts the `1e-7` result for both canonicalization helpers. These commands demonstrate the remaining cross-SDK exponent-spelling difference; they do not indicate that it has been resolved.
