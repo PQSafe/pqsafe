@@ -25,18 +25,20 @@ PQSafe's SpendEnvelope approach structurally separates authorization from execut
 ## Installation
 
 ```bash
-# Core (uses pqsafe-agent-pay SDK with Ed25519 classical fallback if pqcrypto unavailable)
+# Core (normal pip installation includes pqcrypto through pqsafe-agent-pay)
 pip install pqsafe-openclaw
 
-# Full post-quantum backend (recommended for production)
+# Explicit post-quantum backend dependency (already included by normal installs)
 pip install "pqsafe-openclaw[pq]"
 
-# AP2 dual-signing (ML-DSA-65 + ECDSA-P256)
+# AP2 dual-signing (adds cryptography for ECDSA-P256)
 pip install "pqsafe-openclaw[ap2]"
 
-# Development / testing
+# Development / testing (pytest, coverage, pqcrypto, and cryptography)
 pip install "pqsafe-openclaw[dev]"
 ```
+
+The Ed25519 classical fallback applies only to source or no-default-dependency environments where `pqcrypto` is unavailable and `cryptography` is installed separately. It is not part of an ordinary pip installation, is not post-quantum secure, and is not for production.
 
 ---
 
