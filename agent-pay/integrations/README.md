@@ -8,7 +8,7 @@ Matching the bar set by [Stripe Agent Toolkit](https://github.com/stripe/agent-t
 
 | Framework | Package | Install | Status |
 |---|---|---|---|
-| **LangChain** | `@pqsafe/agent-pay-langchain` | `npm install @pqsafe/agent-pay-langchain` | [![npm](https://img.shields.io/npm/v/@pqsafe/agent-pay-langchain.svg)](https://www.npmjs.com/package/@pqsafe/agent-pay-langchain) |
+| **LangChain** | `@pqsafe/agent-pay-langchain` | [Source checkout](./langchain/README.md#mock-mode) | Not currently available from npm |
 | **CrewAI** | `crewai-pqsafe` | `pip install crewai-pqsafe` | [![PyPI](https://img.shields.io/pypi/v/crewai-pqsafe.svg)](https://pypi.org/project/crewai-pqsafe/) |
 | **MCP** | `@pqsafe/mcp-server` | `npx @pqsafe/mcp-server` | [![npm](https://img.shields.io/npm/v/@pqsafe/mcp-server.svg)](https://www.npmjs.com/package/@pqsafe/mcp-server) |
 | **Mastra** | `@pqsafe/mastra` | `npm install @pqsafe/mastra` | [![npm](https://img.shields.io/npm/v/@pqsafe/mastra.svg)](https://www.npmjs.com/package/@pqsafe/mastra) *(experimental)* |
@@ -17,9 +17,7 @@ Matching the bar set by [Stripe Agent Toolkit](https://github.com/stripe/agent-t
 
 ## LangChain
 
-```bash
-npm install @pqsafe/agent-pay-langchain @langchain/core
-```
+`@pqsafe/agent-pay-langchain` is not currently available from npm. Use a source checkout and follow the guide's [local core SDK build and integration installation steps](./langchain/README.md#mock-mode).
 
 ```typescript
 import { PQSafePaymentTool } from '@pqsafe/agent-pay-langchain'
