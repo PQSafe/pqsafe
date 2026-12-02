@@ -15,7 +15,7 @@ AI agents are increasingly authorized to spend real money — booking travel, pa
 
 **The threat:** Shor's algorithm running on a large-scale fault-tolerant quantum computer will break RSA and all elliptic-curve cryptography (ECDSA, Ed25519) in polynomial time. Current estimates for "cryptographically relevant" quantum computers: **2030–2035**. Nation-state adversaries are already executing "harvest now, decrypt later" attacks — intercepting classical-signed payment authorizations today to decrypt when quantum hardware matures.
 
-**The solution:** ML-DSA-65 (Module Lattice Digital Signature Algorithm, NIST Level 3) has no known quantum speedup beyond Grover's algorithm, which provides only a square-root reduction — completely insufficient to break 65-bit post-quantum security parameters. NIST finalized ML-DSA in FIPS 204 (August 2024).
+**The solution:** ML-DSA-65 (Module Lattice Digital Signature Algorithm, NIST Level 3) has no known quantum speedup beyond Grover's algorithm, which provides only a square-root reduction; ML-DSA-65 is a FIPS 204 parameter set in NIST security category 3. NIST finalized ML-DSA in FIPS 204 (August 2024).
 
 ---
 
