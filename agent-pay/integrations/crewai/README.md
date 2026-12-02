@@ -11,15 +11,24 @@ CrewAI integration for [PQSafe AgentPay](https://pqsafe.xyz) — post-quantum sa
 
 ## Install
 
+The published package and this repository's local integration expose different APIs.
+
+Published HTTP-only tool (see the [published package guide](../../../plugins/crewai-pqsafe/README.md)):
+
 ```bash
 pip install crewai-pqsafe
-# with HTTP mode support:
-pip install "crewai-pqsafe[http]"
-# or editable install from source:
+```
+
+Local mock/subprocess integration, from a source checkout (run from the repository root):
+
+```bash
+cd agent-pay/integrations/crewai
 pip install -e .
 ```
 
 ## Usage
+
+### Published HTTP-only package
 
 ```python
 from crewai import Agent
@@ -30,13 +39,13 @@ finance_agent = Agent(
     role="Finance Agent",
     goal="Process approved supplier payments",
     backstory="You pay invoices pre-authorized via PQSafe SpendEnvelopes.",
-    tools=[PQSafePaymentTool(mock_mode=True)],
+    tools=[PQSafePaymentTool()],
 )
 ```
 
-## Mock mode
+## Mock mode (local source checkout only)
 
-Run with no credentials — returns a synthetic `txId`:
+After the local source install above, run with no credentials — returns a synthetic `txId`:
 
 ```python
 tool = PQSafePaymentTool(mock_mode=True)
@@ -49,23 +58,19 @@ result = tool._run(
 # "Payment successful (mock). txId=mock_abc123 ..."
 ```
 
-Run the example:
+Run the local example from `agent-pay/integrations/crewai`:
 
 ```bash
 python examples/procurement_agent.py
-# PQSAFE_MOCK=false python examples/procurement_agent.py  (live)
 ```
 
-## Production (HTTP mode)
+## Production (published HTTP-only package)
 
 ```python
-import os
-os.environ["PQSAFE_API_URL"] = "https://api.pqsafe.xyz/v1/pay"
-
-tool = PQSafePaymentTool(mode="http")  # calls REST API
+tool = PQSafePaymentTool()  # POSTs directly to the PQSafe REST API
 ```
 
-## Subprocess mode (local SDK, dev only)
+## Subprocess mode (local source checkout, dev only)
 
 ```python
 # Requires: Node.js >= 18, npm install @pqsafe/agent-pay
