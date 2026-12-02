@@ -102,9 +102,6 @@ interface Verifier {
 
 ## CI integration
 
-> **Available once `@pqsafe/conformance` is published to npm (2026-05-05/06).**
-> Until then the `npm install` step below will fail — that is expected.
-
 ### Add the workflow
 
 Copy the inline workflow below to `.github/workflows/ap2-pq-conformance.yml` in your repository, creating the directory if needed. Then edit the single line with `--impl ./path/to/your/verifier.js` to point at your implementation.
