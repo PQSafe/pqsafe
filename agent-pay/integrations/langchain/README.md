@@ -83,18 +83,18 @@ Payment successful. txId=airwallex_txn_abc123 rail=stripe amount=49.99 USD recip
 
 ## Production rail setup
 
-Set the `rail` config when creating the tool:
+Set the Airwallex environment variables and select the rail on the envelope. `RailConfig` is only for the optional `usdcBase` override; it does not select a rail or contain Airwallex credentials.
+
+```bash
+export AIRWALLEX_CLIENT_ID=...
+export AIRWALLEX_API_KEY=...
+```
 
 ```typescript
-import type { RailConfig } from '@pqsafe/agent-pay'
+const airwallexEnvelope = { ...envelope, rail: 'airwallex' as const }
+const airwallexSigned = signEnvelope(airwallexEnvelope, secretKey, publicKey)
 
-const railConfig: RailConfig = {
-  type: 'airwallex',
-  clientId: process.env.AIRWALLEX_CLIENT_ID!,
-  apiKey: process.env.AIRWALLEX_API_KEY!,
-}
-
-const tool = new PQSafePaymentTool({ envelope: signed, rail: railConfig })
+const tool = new PQSafePaymentTool({ envelope: airwallexSigned })
 ```
 
 Supported rails: `airwallex` | `wise` | `stripe` | `usdc-base` | `x402`
