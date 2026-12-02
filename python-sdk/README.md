@@ -112,9 +112,38 @@ Generate an ML-DSA-65 key pair. Returns a `KeyPair` with `.public_key` and `.sec
 
 Sign a `SpendEnvelope` with the issuer's ML-DSA-65 key pair.
 
-### `verify_envelope(signed, public_key_bytes=None) -> SpendEnvelope`
+### `verify_envelope(signed, public_key_bytes=None, *, skip_temporal=False) -> SpendEnvelope`
 
-Verify a `SignedEnvelope`. Raises `ValueError` on invalid signature or expired envelope.
+Verify a `SignedEnvelope`. Raises `ValueError` on invalid signature or an envelope that is expired or not yet active.
+
+`skip_temporal` is keyword-only and defaults to `False`. Set `skip_temporal=True` to skip only the `validFrom`/`validUntil` checks; signature and schema validation still run.
+
+This offline example uses a correctly signed envelope that is not yet active:
+
+```python
+from pqsafe import create_envelope, generate_keypair, sign_envelope, verify_envelope
+
+keypair = generate_keypair()
+envelope = create_envelope(
+    issuer="pq1" + "a" * 40,
+    agent="supplier-bot-v1",
+    max_amount=10.00,
+    currency="USD",
+    allowed_recipients=["supplier-uuid-here"],
+    starts_in_seconds=60,
+    ttl_seconds=3600,
+)
+signed = sign_envelope(envelope, keypair)
+
+try:
+    verify_envelope(signed, keypair.public_key)
+except ValueError as exc:
+    assert "not yet active" in str(exc)
+    print(exc)  # PQSafe: envelope not yet active (valid_from=...)
+
+parsed = verify_envelope(signed, keypair.public_key, skip_temporal=True)
+print(parsed.agent)  # supplier-bot-v1
+```
 
 ### `pay(signed_envelope, ...) -> PaymentResult`
 
