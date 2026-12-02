@@ -128,7 +128,10 @@ const onchain = await commitEnvelopeToArbitrum(signed, envelope, {
   privateKey: process.env.ARBITRUM_PRIVATE_KEY,
   chainId: 421614,  // Arbitrum Sepolia
   keccak256: (data) => keccak_256(data),
-  signTx: /* inject viem signTransaction */,
+  signTx: async (txParams, privateKey) => {
+    const { signTransaction } = await import('viem/accounts')
+    return signTransaction({ ...txParams, privateKey: privateKey as `0x${string}` })
+  },
 })
 // onchain.txHash — Arbitrum transaction hash
 // onchain.envelopeId — on-chain primary key
