@@ -106,4 +106,4 @@ The reference server uses an in-memory dict store. For production:
 
 ## Crypto backend
 
-ML-DSA-65 (NIST FIPS 204) via `pqcrypto>=0.4.0`. Falls back to Ed25519 (`cryptography` library) when `pqcrypto` is not installable. The fallback is classical (not post-quantum secure) and clearly labelled in logs.
+ML-DSA-65 (NIST FIPS 204) via `pqcrypto>=0.4.0`. The normal `pip install -e ".[dev]"` requires `pqcrypto`; it does not fall back if that dependency cannot be installed. The Ed25519 (`cryptography` library) fallback is limited to source or no-default-dependency environments with `cryptography` installed separately. The fallback is classical (not post-quantum secure) and clearly labelled in logs.
