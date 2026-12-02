@@ -452,3 +452,39 @@ test('an approval is accepted when both validity boundaries equal the current ti
     receiver.close()
   }
 })
+
+test('an invoice exactly at a two-decimal cap is authorized and retries identically', (t) => {
+  const { dbPath } = sandbox(t)
+  const provider = new DeterministicMockProvider()
+  const signed = approval({ nonce: nonce(), cap: 49.99 })
+  const terms = { ...termsFor(signed, 'INV-CAP-BOUNDARY'), amountMinor: 4_999 }
+
+  let receiver = new InvoiceReceiver(dbPath, receiverConfig(), { provider, now: () => NOW })
+  receiver.registerInvoice(JSON.parse(signed.envelopeJson).nonce, terms)
+  const first = receiver.receive(signed, terms)
+  assert.equal(first.amountMinor, 4_999)
+  assert.equal(first.authorization.decision, 'authorized')
+  assert.equal(first.providerEvent.eventType, 'deposit.accepted')
+  assert.equal(first.providerEvent.status, 'accepted')
+  assert.deepEqual(first.settlement, { status: 'pending' })
+  assert.equal(provider.calls, 1)
+  assert.deepEqual(durableCounts(dbPath, terms.invoiceId), {
+    authorizations: 1,
+    events: 1,
+  })
+  receiver.close()
+
+  receiver = new InvoiceReceiver(dbPath, receiverConfig(), { provider, now: () => NOW + 30 })
+  try {
+    const retry = receiver.receive(signed, terms)
+    assert.deepEqual(retry, first)
+    assert.equal(canonicalJsonString(retry), canonicalJsonString(first))
+    assert.equal(provider.calls, 1, 'retry must not invoke the provider again')
+    assert.deepEqual(durableCounts(dbPath, terms.invoiceId), {
+      authorizations: 1,
+      events: 1,
+    })
+  } finally {
+    receiver.close()
+  }
+})
