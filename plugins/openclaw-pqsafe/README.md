@@ -179,7 +179,7 @@ const skill = createPQSafeOpenClawSkill({
 | `maxAmount` | number | yes | Max spend, positive |
 | `currency` | string | yes | ISO 4217 or crypto ticker |
 | `allowedRecipients` | string[] | yes | At least one recipient |
-| `ttlSeconds` | integer | no | 30–86400 (default: 3600) |
+| `ttlSeconds` | integer | no | Time-to-live in seconds; mock mode defaults to 3600 and production passes it to `createEnvelope` (no plugin range validation) |
 | `startsInSeconds` | integer | no | Delay before envelope activates (default: 0) |
 | `rail` | Rail | no | Constrain to specific rail |
 | `dsaSecretKey` | string | prod | Hex ML-DSA-65 secret key (8064 hex chars) |
