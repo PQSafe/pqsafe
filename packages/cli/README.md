@@ -116,7 +116,7 @@ SpendEnvelopes are authorization tokens for AI agent payments. The security prop
 
 **Post-quantum signatures.** ML-DSA-65 (NIST FIPS 204 Level 3) provides ~192-bit security against both classical and quantum adversaries. Signatures are 3,309 bytes; public keys are 1,952 bytes.
 
-**JCS canonicalization.** The envelope payload is serialized to JSON Canonical Form (RFC 8785) before hashing. This prevents signature-stripping attacks where an attacker reorders JSON keys to produce a byte-identical payload with a different structure.
+**JCS canonicalization.** The envelope payload is serialized to JSON Canonical Form (RFC 8785) before signing. This prevents signature-stripping attacks where an attacker reorders JSON keys to produce a byte-identical payload with a different structure.
 
 **Raw JCS signing.** The signer signs the UTF-8 bytes of `JCS(payload)` directly, matching the PQSafe Worker verifier exactly. Do not apply a SHA-256 pre-hash.
 
