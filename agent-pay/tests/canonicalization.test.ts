@@ -179,4 +179,17 @@ describe('RFC 8785 JCS canonicalization', () => {
     const obj = { memo: '-0.0', values: ['-0', '-0.00'], n: -0 }
     expect(cjs(obj)).toBe('{"memo":"-0.0","n":0,"values":["-0","-0.00"]}')
   })
+
+  it('TC-15: both helpers reject top-level undefined, function, and symbol values', () => {
+    const invalidValues = [
+      ['undefined', undefined, 'cannot serialize undefined'],
+      ['function', () => undefined, 'value is not JSON-serializable (got symbol or function)'],
+      ['symbol', Symbol('canonicalization-test'), 'value is not JSON-serializable (got symbol or function)'],
+    ] as const
+
+    for (const [kind, value, message] of invalidValues) {
+      expect(() => cjs(value), `canonicalJsonString should reject top-level ${kind}`).toThrow(message)
+      expect(() => cjb(value), `canonicalJsonBytes should reject top-level ${kind}`).toThrow(message)
+    }
+  })
 })
