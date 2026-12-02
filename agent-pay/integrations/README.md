@@ -43,11 +43,11 @@ from crewai_pqsafe import PQSafePaymentTool
 
 finance_agent = Agent(
     role="Finance Agent",
-    tools=[PQSafePaymentTool(mock_mode=True)],
+    tools=[PQSafePaymentTool()],
 )
 ```
 
-[Full docs](./crewai/README.md)
+[Full docs](../../plugins/crewai-pqsafe/README.md)
 
 ---
 
@@ -104,17 +104,24 @@ wallet (PQSafe extension)
         ▼
   SignedEnvelope (authorization token)
         │
-        ├── LangChain PQSafePaymentTool    ← @pqsafe/agent-pay-langchain
-        ├── CrewAI PQSafePaymentTool       ← crewai-pqsafe
-        ├── MCP server                     ← @pqsafe/mcp-server (stdio)
-        └── Mastra pqsafeToolConfig        ← @pqsafe/mastra
-              │
-              ▼
-        @pqsafe/agent-pay (core SDK)
-          ├── verifyEnvelope()             ← ML-DSA-65 verify
-          ├── allowlist check
-          ├── amount ceiling check
-          └── routePayment()              ← airwallex / stripe / wise / usdc-base / x402
+        ├── Local SDK integrations
+        │     ├── LangChain PQSafePaymentTool  ← @pqsafe/agent-pay-langchain
+        │     ├── MCP server                   ← @pqsafe/mcp-server (stdio)
+        │     └── Mastra pqsafeToolConfig      ← agent-pay/integrations/mastra (source)
+        │           │
+        │           ▼
+        │     @pqsafe/agent-pay (core SDK)
+        │       ├── verifyEnvelope()           ← ML-DSA-65 verify
+        │       ├── allowlist check
+        │       ├── amount ceiling check
+        │       └── routePayment()             ← airwallex / stripe / wise / usdc-base / x402
+        │
+        └── HTTP integrations
+              ├── CrewAI PQSafePaymentTool       ← crewai-pqsafe (published)
+              └── Mastra createPQSafeIntegration ← @pqsafe/mastra (published)
+                    │
+                    ▼
+              PQSafe REST API
 ```
 
 ## Mock mode
@@ -124,12 +131,13 @@ The integrations below support mock mode — runnable with zero credentials:
 | Framework | How to enable |
 |---|---|
 | LangChain | `new PQSafePaymentTool({ envelope, mockMode: true })` |
-| CrewAI | `PQSafePaymentTool(mock_mode=True)` |
+| CrewAI ([source checkout](./crewai/README.md#mock-mode) only) | `PQSafePaymentTool(mock_mode=True)` |
 | MCP | `pqsafe.execute_payment` with `mock_mode: true` |
 | Mastra (`agent-pay/integrations/mastra`) | `createPQSafeIntegration({ mockMode: true })` |
 
 ## Core SDK
 
-All integrations are thin wrappers around [`@pqsafe/agent-pay`](../README.md).
-The SDK is the single source of truth for envelope verification, guard-rails,
-and rail routing.
+For integrations that use it, [`@pqsafe/agent-pay`](../README.md) provides local
+envelope verification, guard-rails, and rail routing. The published CrewAI and
+Mastra packages are HTTP clients for the PQSafe REST API rather than local
+wrappers around the core SDK.
