@@ -79,7 +79,7 @@ Set `PQSAFE_API_KEY` in your environment and remove `dry_run=True` for live call
 
 - **FIPS 204 ML-DSA-65 signing** — 128-bit post-quantum security; powered by `pqcrypto>=1.0.0`
 - **Policy enforcement** — amount ceiling, recipient allowlist, and validity window enforced before any payment is dispatched
-- **Nonce generation and replay enforcement** — 128-bit random nonce per envelope; the SDK does not record consumed nonces. Callers or consuming services must persist consumed nonces and reject repeats to enforce single use
+- **Nonce generation and caller-side replay rejection** — 128-bit random nonce per envelope; the SDK does not record consumed nonces. Callers or consuming services must persist consumed nonces and reject repeats to enforce single use
 - **Multi-rail routing** — Airwallex (live sandbox), Wise, Stripe, USDC on Base, x402 via the PQSafe API
 - **Framework plugins** — `langchain-pqsafe` and `crewai-pqsafe` provide one-line tool registration and call the PQSafe REST API directly over HTTP
 - **AP2 adapter** — interop with [Google AP2 mandates](https://github.com/google-agentic-commerce/AP2) (`pqsafe.adapters`)
