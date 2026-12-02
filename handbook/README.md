@@ -43,6 +43,9 @@ const html = `<!DOCTYPE html>
   <meta property="og:description" content="Everything engineers and founders need to build autonomous AI agent payment systems." />
   <meta property="og:url" content="https://pqsafe.xyz/handbook" />
   <meta property="og:type" content="article" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="The Agent Payments Handbook" />
+  <meta name="twitter:description" content="Everything engineers and founders need to build autonomous AI agent payment systems." />
   <link rel="canonical" href="https://pqsafe.xyz/handbook" />
   <link rel="stylesheet" href="/handbook/style.css" />
 </head>
