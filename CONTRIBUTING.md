@@ -112,7 +112,7 @@ TypeScript strict mode is non-negotiable.
 1. Fork the repo and create a feature branch from `main`:
    `git checkout -b feat/your-feature`
 2. Make your changes with tests.
-3. Run `npm test && npm run typecheck` — must pass cleanly.
+3. From `agent-pay/` with Node.js ≥ 22.13, run `npm test && npm run typecheck && npm run test:example:invoice-receiver && npx --no-install tsx --test examples/invoice-receiver/reconcile.test.ts` — must pass cleanly.
 4. Open a PR against `main` with a clear description using the PR template.
 5. A maintainer will review within 5 business days.
 6. Squash-merge is used — keep your PR focused (one concern per PR).
