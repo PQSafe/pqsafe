@@ -3,7 +3,7 @@
 PQSafe AgentPay MCP server — exposes post-quantum payment tools to Claude Desktop, Cursor, Windsurf, and any MCP-compatible host.
 
 [![npm version](https://img.shields.io/npm/v/@pqsafe/mcp-server.svg)](https://www.npmjs.com/package/@pqsafe/mcp-server)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
 ## Tools
 
