@@ -448,3 +448,29 @@ test('two approved invoices keep independent receipt counts across close and reo
   }
   assert.deepEqual(durableCounts(dbPath), { invoices: 2, events: 2, receipts: 2 })
 })
+
+test('equivalent paid event and receipt timestamps stay idempotent across reopen', (t) => {
+  const { dbPath, invoiceId, event, receipt } = approvedInvoice(t)
+  let reconciler = new InvoiceReconciler(dbPath)
+  try {
+    let view = reconciler.replay(invoiceId, [
+      event('evt-paid-receipt-retry', 'payout.transfer.paid', '2026-01-01T00:03:00.000Z'),
+    ], [receipt('mock-beneficiary-receipt-retry')])
+    assert.equal(view.confirmedBeneficiarySettlements, 1)
+    reconciler.close()
+
+    reconciler = new InvoiceReconciler(dbPath)
+    view = reconciler.replay(invoiceId, [
+      event('evt-paid-receipt-retry', 'payout.transfer.paid', '2026-01-01T00:03:00Z'),
+    ], [receipt('mock-beneficiary-receipt-retry', {
+      confirmedAt: '2026-01-01T00:04:00Z',
+    })])
+    assert.equal(view.confirmedBeneficiarySettlements, 1)
+    assert.equal(view.eventCount, 1)
+    assert.equal(view.beneficiarySettlement, 'confirmed')
+    assert.deepEqual(view.manualReviewReasons, [])
+  } finally {
+    reconciler.close()
+  }
+  assert.deepEqual(durableCounts(dbPath), { invoices: 1, events: 1, receipts: 1 })
+})
