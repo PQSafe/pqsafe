@@ -99,7 +99,7 @@ If the `pqsafe/landing` project already uses Cloudflare Pages:
 
 1. Create a new Cloudflare Pages project pointing to a new GitHub repo.
 2. Copy `handbook.md` into the repo.
-3. Set build command to `npx marked handbook.md -o dist/index.html && mkdir -p dist` (requires `marked` installed).
+3. Set build command to `mkdir -p dist && npx marked handbook.md -o dist/index.html` (requires `marked` installed).
 4. Set custom domain route: `pqsafe.xyz/handbook` → this Pages project using a Cloudflare Route.
 5. In the existing `pqsafe.xyz` Cloudflare zone, add a Route:
    - Pattern: `pqsafe.xyz/handbook*`
