@@ -73,7 +73,7 @@ Revoke if the agent goes off-script:
 | `@pqsafe/openclaw` | Builder ships an OpenClaw-compatible agent (open-source `pqsafe-pay` skill — clone/self-host) |
 | `langchain-pqsafe` (PyPI) | LangChain-based agent runtime |
 | `crewai-pqsafe` | CrewAI multi-agent orchestration |
-| `@pqsafe/mcp-server` | Production runtime — universal MCP tool, works in any MCP-aware client |
+| `mcp-server/` Cloudflare Worker | Self-hosted MCP tools for MCP-aware clients; see [HTTP configuration](../../mcp-server/README.md#claude-desktop-config) |
 
 Local TypeScript SDK wrappers such as `@pqsafe/openclaw` wrap the core `@pqsafe/agent-pay` library. The `langchain-pqsafe` and `crewai-pqsafe` plugins are HTTP integrations that call the PQSafe REST API directly rather than depending on or locally invoking an SDK. Same signatures, same audit ledger, same FIDO AP2-PQ profile.
 
