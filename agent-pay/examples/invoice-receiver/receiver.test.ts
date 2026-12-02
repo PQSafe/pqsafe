@@ -420,3 +420,35 @@ test('two authorized invoices retain separate receipts and reconciliation after 
     receiver.close()
   }
 })
+
+test('an approval is accepted when both validity boundaries equal the current timestamp', (t) => {
+  const { dbPath } = sandbox(t)
+  const provider = new DeterministicMockProvider()
+  const boundary = NOW
+  t.mock.method(Date, 'now', () => boundary * 1000)
+  const signed = approval({
+    nonce: nonce(),
+    validFrom: boundary,
+    validUntil: boundary,
+  })
+  const terms = termsFor(signed, 'INV-VALIDITY-BOUNDARY')
+  const receiver = new InvoiceReceiver(dbPath, receiverConfig(), {
+    provider,
+    now: () => boundary,
+  })
+  try {
+    receiver.registerInvoice(JSON.parse(signed.envelopeJson).nonce, terms)
+    const receipt = receiver.receive(signed, terms)
+    assert.equal(receipt.authorization.decision, 'authorized')
+    assert.equal(receipt.providerEvent.eventType, 'deposit.accepted')
+    assert.equal(receipt.providerEvent.status, 'accepted')
+    assert.deepEqual(receipt.settlement, { status: 'pending' })
+    assert.equal(provider.calls, 1)
+    assert.deepEqual(durableCounts(dbPath, terms.invoiceId), {
+      authorizations: 1,
+      events: 1,
+    })
+  } finally {
+    receiver.close()
+  }
+})
