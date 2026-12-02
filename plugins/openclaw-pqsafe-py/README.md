@@ -97,7 +97,7 @@ Returns `SkillResult` with `tx_id`, `status`, `rail` on success.
 
 #### `skill.set_envelope(issuer, agent, max_amount, currency, allowed_recipients, ...)`
 
-Pre-build and sign a SpendEnvelope for multi-payment reuse. Returns the signed envelope JSON for storage and repeated use without re-signing.
+Pre-build and sign a single-use SpendEnvelope. Returns the signed envelope JSON for storage and use in one payment; create and sign a fresh envelope for each payment.
 
 #### `skill.query(tx_id)`
 
