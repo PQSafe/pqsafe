@@ -112,7 +112,7 @@ pqsafe audit evt_abc123
 
 | Variable | Description |
 |---|---|
-| `PQSAFE_API_URL` | Override API base URL (default: `https://api.pqsafe.xyz`). Use `https://pqsafe-api-production.raymond-thu87.workers.dev` while DNS propagates. |
+| `PQSAFE_API_URL` | Override API base URL (default: `https://api.pqsafe.xyz`), for example `https://api.example.com`. |
 | `PQSAFE_TEST_MODE` | Set to `true` to skip real signing (placeholder signature). Matches Worker stub-mode behavior. |
 | `REVOKE_API_KEY` | Bearer token for the revocation endpoint. |
 
