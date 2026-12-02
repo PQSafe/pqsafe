@@ -29,6 +29,8 @@ The advertised `tools/call` schema requires all three arguments:
 - `signature`: the ML-DSA-65 signature, hex-encoded.
 - `airwallex_tx_id`: the Airwallex transaction ID returned by `pqsafe_pay`.
 
+`pqsafe_commit_onchain` derives its returned `envelopeId` locally with SHA-256 over the `envelope_json` bytes. This local reference is not interchangeable with the core SDK's Keccak-256 `computeEnvelopeId()` result used as the on-chain primary key. The tool returns operator-backend instructions for `commitEnvelopeToArbitrum()` and does not submit an on-chain transaction.
+
 ## Claude Desktop config
 
 Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
