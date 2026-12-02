@@ -29,7 +29,7 @@ const envelope = createEnvelope({
   agent: 'invoice-payment-agent-v1',
   maxAmount: 500,
   currency: 'USD',
-  allowedRecipients: ['acct_routing_number_or_identifier'],
+  allowedRecipients: ['plaid-auth-id-returned-by-authorization-create'],
   ttlSeconds: 3600,
 })
 const signedEnvelope = signEnvelope(envelope, myMlDsaSecretKey, myMlDsaPublicKey)
