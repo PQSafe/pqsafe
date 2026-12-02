@@ -21,6 +21,14 @@ The advertised `tools/call` schema requires all three arguments:
 
 `signature` and `dsa_public_key` are required schema inputs, but `pqsafe_check_balance` does not use them to authenticate the envelope: it only parses `envelope_json` locally. The inspection is unverified and read-only; signature verification happens when `pqsafe_pay` calls the PQSafe API.
 
+### `pqsafe_commit_onchain` required inputs
+
+The advertised `tools/call` schema requires all three arguments:
+
+- `envelope_json`: the canonical envelope JSON string from the signed envelope.
+- `signature`: the ML-DSA-65 signature, hex-encoded.
+- `airwallex_tx_id`: the Airwallex transaction ID returned by `pqsafe_pay`.
+
 ## Claude Desktop config
 
 Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
