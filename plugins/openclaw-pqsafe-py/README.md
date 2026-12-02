@@ -188,9 +188,21 @@ The TypeScript reference implementation (`@noble/post-quantum` v0.6.0 + `@noble/
 
 This is the primary proof of cross-language interoperability between the TypeScript and Python implementations. An agent signed by the TypeScript SDK can be verified by a Python receiver without re-signing.
 
+`03_pqsafe_ap2_test_vectors_RESULTS.json` is not tracked in this repository. Reproduce the fixture schema consumed by `tests/test_skill.py` with the public [reference generator](https://github.com/PQSafe/ap2-pq-test-vectors):
+
 ```bash
-# Run JCS + cross-language interop tests (requires pqcrypto + the vector file)
-PQSAFE_VECTOR_FILE=path/to/03_pqsafe_ap2_test_vectors_RESULTS.json pytest tests/test_skill.py -v
+git clone https://github.com/PQSafe/ap2-pq-test-vectors.git
+cd ap2-pq-test-vectors
+npm install
+npx ts-node generate_vectors.ts
+```
+
+The generator writes `vectors.json` in that repository's root, with the top-level `tc1`–`tc5` entries and key material expected by the tests. The published `vectors/all_vectors.json` and this repository's `landing/spec/ap2-pq-test-vectors-v1.json` use different schemas and are not drop-in replacements.
+
+From `plugins/openclaw-pqsafe-py` in this repository, run the offline tests against the generated file (requires `pqcrypto`):
+
+```bash
+PQSAFE_VECTOR_FILE=/path/to/ap2-pq-test-vectors/vectors.json pytest tests/test_skill.py -v
 ```
 
 ---
