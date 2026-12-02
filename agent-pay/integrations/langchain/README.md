@@ -27,7 +27,7 @@ import { PQSafePaymentTool } from '@pqsafe/agent-pay-langchain'
 // 1. Issue a SpendEnvelope from the wallet owner's keypair
 const { publicKey, secretKey } = ml_dsa65.keygen()
 const envelope = createEnvelope({
-  issuer: 'pq1a1b2c3d...',
+  issuer: 'pq1' + 'a'.repeat(40), // explicitly synthetic, schema-valid address
   agent: 'my-langchain-agent',
   maxAmount: 200,
   currency: 'USD',
