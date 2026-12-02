@@ -89,6 +89,7 @@ from pqsafe import pay
 result = pay(signed, recipient="...", amount=10.0)
 
 # After (hosted API — no SDK install needed)
+import os
 import httpx
 resp = httpx.post("https://api.pqsafe.xyz/v1/pay", json={
     "signedEnvelope": {
@@ -100,7 +101,7 @@ resp = httpx.post("https://api.pqsafe.xyz/v1/pay", json={
         "recipient": "...",
         "amount": 10.0,
     },
-})
+}, headers={"Authorization": f"Bearer {os.environ['PQSAFE_API_KEY']}"})
 ```
 
 ## Storage
