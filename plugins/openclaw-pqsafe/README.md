@@ -198,6 +198,8 @@ Returns: `{ valid, agent, issuer, validUntil, reason? }`
 
 Failure reasons: `SIGNATURE_INVALID` · `ENVELOPE_EXPIRED` · `ENVELOPE_NOT_YET_ACTIVE` · `MALFORMED_ENVELOPE`
 
+With `PQSAFE_TEST_MODE=true`, verification performs no ML-DSA check: its signature check accepts only the mock sentinel signature, enforces `validUntil` expiry, and does not check `validFrom` activation. Consequently, test mode cannot return `ENVELOPE_NOT_YET_ACTIVE` or demonstrate production signature validity.
+
 ### `revoke_envelope` operation
 
 | Input field | Type | Required | Description |
