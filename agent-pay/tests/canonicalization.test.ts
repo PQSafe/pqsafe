@@ -200,4 +200,11 @@ describe('RFC 8785 JCS canonicalization', () => {
     expect(() => cjs(circular)).toThrow()
     expect(() => cjb(circular)).toThrow()
   })
+
+  it('TC-17: signing bytes order supplementary keys before BMP keys above the surrogate range', () => {
+    const obj: Record<string, string> = {}
+    obj[''] = 'bmp'
+    obj['\u{10000}'] = 'supplementary'
+    expect(cjb(obj)).toEqual(new TextEncoder().encode('{"\u{10000}":"supplementary","":"bmp"}'))
+  })
 })
