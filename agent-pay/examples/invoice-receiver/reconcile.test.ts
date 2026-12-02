@@ -549,3 +549,31 @@ test('reconcile before replay returns an empty view without persisting rows', (t
   }
   assert.deepEqual(durableCounts(dbPath), { invoices: 0, events: 0, receipts: 0 })
 })
+
+test('equivalent offset and Z timestamps keep paid event and receipt retries idempotent', (t) => {
+  const { dbPath, invoiceId, event, receipt } = approvedInvoice(t)
+  let reconciler = new InvoiceReconciler(dbPath)
+  try {
+    let view = reconciler.replay(invoiceId, [
+      event('evt-paid-offset-retry', 'payout.transfer.paid', '2026-01-01T02:03:00+02:00'),
+    ], [receipt('mock-beneficiary-receipt-offset-retry', {
+      confirmedAt: '2025-12-31T19:04:00-05:00',
+    })])
+    assert.equal(view.confirmedBeneficiarySettlements, 1)
+    reconciler.close()
+
+    reconciler = new InvoiceReconciler(dbPath)
+    view = reconciler.replay(invoiceId, [
+      event('evt-paid-offset-retry', 'payout.transfer.paid', '2026-01-01T00:03:00.000Z'),
+    ], [receipt('mock-beneficiary-receipt-offset-retry', {
+      confirmedAt: '2026-01-01T00:04:00.000Z',
+    })])
+    assert.equal(view.confirmedBeneficiarySettlements, 1)
+    assert.equal(view.eventCount, 1)
+    assert.equal(view.beneficiarySettlement, 'confirmed')
+    assert.deepEqual(view.manualReviewReasons, [])
+  } finally {
+    reconciler.close()
+  }
+  assert.deepEqual(durableCounts(dbPath), { invoices: 1, events: 1, receipts: 1 })
+})
