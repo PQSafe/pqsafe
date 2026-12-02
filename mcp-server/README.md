@@ -11,6 +11,16 @@ Cloudflare Worker exposing PQSafe AgentPay as MCP tools for Claude Desktop, Curs
 | `pqsafe_check_balance` | Unverified, read-only inspection of envelope constraints (max amount, expiry, recipients); `maxAmount` is a spending ceiling, not a verified remaining balance |
 | `pqsafe_commit_onchain` | Compute envelope and signature identifiers and return operator-backend instructions; does not submit an on-chain transaction |
 
+### `pqsafe_check_balance` required inputs
+
+The advertised `tools/call` schema requires all three arguments:
+
+- `envelope_json`: the canonical envelope JSON string.
+- `signature`: the ML-DSA-65 signature, hex-encoded.
+- `dsa_public_key`: the issuer's ML-DSA-65 public key, hex-encoded.
+
+`signature` and `dsa_public_key` are required schema inputs, but `pqsafe_check_balance` does not use them to authenticate the envelope: it only parses `envelope_json` locally. The inspection is unverified and read-only; signature verification happens when `pqsafe_pay` calls the PQSafe API.
+
 ## Claude Desktop config
 
 Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
