@@ -101,7 +101,7 @@ Supported rails: `airwallex` | `wise` | `stripe` | `usdc-base` | `x402`
 
 ## Guard rails
 
-All constraints are enforced by the SDK before any payment is attempted:
+In live mode (`mockMode` omitted or `false`), the SDK enforces envelope signature, schema, temporal validity, recipient allowlist, and amount ceiling before any payment is attempted. Currency mismatch is rejected by the wrapper before the SDK call.
 
 | Check | Behaviour on failure |
 |---|---|
@@ -110,6 +110,8 @@ All constraints are enforced by the SDK before any payment is attempted:
 | Amount > maxAmount | Tool returns error string (no payment) |
 | Envelope expired | Tool returns error string (no payment) |
 | Currency mismatch | Tool returns error string (no payment) |
+
+Mock mode performs only the wrapper's input checks: valid JSON, a positive finite amount, a non-empty recipient, and a currency match when both currencies are available. It bypasses SDK envelope verification, so a mock success is not envelope authorization and does not establish signature, schema, temporal, allowlist, or amount-ceiling compliance.
 
 ## Related
 
