@@ -112,6 +112,8 @@ Generate an ML-DSA-65 key pair. Returns a `KeyPair` with `.public_key` and `.sec
 
 Sign a `SpendEnvelope` with the issuer's ML-DSA-65 key pair.
 
+`sign_envelope` uses its own `json.dumps(raw, sort_keys=True, separators=(",", ":"))` serializer, not the exported `canonical_json_bytes` helper. For cross-SDK compatibility, compare the actual `envelopeJson` UTF-8 bytes rather than assuming universal byte-for-byte parity. The [SDK canonicalization parity guide](../docs/sdk-canonical-parity.md) includes reproducible whole-valued-float, UTF-16-key-ordering, and negative-zero-like-string examples.
+
 ### `verify_envelope(signed, public_key_bytes=None, *, skip_temporal=False) -> SpendEnvelope`
 
 Verify a `SignedEnvelope`. Raises `ValueError` on invalid signature or an envelope that is expired or not yet active.
