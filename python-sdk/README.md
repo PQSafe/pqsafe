@@ -13,7 +13,7 @@ Part of the [PQSafe AgentPay](https://github.com/PQSafe/pqsafe) ecosystem. Uses 
 
 `pqsafe-agent-pay` lets a human wallet owner issue a cryptographically-bound **SpendEnvelope** to an AI agent. The envelope defines exactly what the agent can spend, to whom, and for how long — enforced by an ML-DSA-65 (NIST FIPS 204) post-quantum signature that the agent cannot exceed or forge.
 
-The agent calls `pay(signed_envelope, recipient="...", amount=..., memo="...")` and the SDK verifies the signature, validates the policy constraints (amount ceiling, recipient allowlist, time window), and dispatches the payment over the configured rail. No centralized server. No long-lived credentials in your agent code. The envelope **is** the authorization.
+Envelope creation and signing are local. The agent calls `pay(signed_envelope, recipient="...", amount=..., memo="...")` and the SDK locally verifies the signature and validates the policy constraints (amount ceiling, recipient allowlist, and, for non-mock calls, the time window). Non-mock calls then submit the signed envelope and payment request to the hosted PQSafe API with `POST /v1/pay` for dispatch over the configured rail. Use `dry_run=True` or `mock_mode=True` for the offline path, which skips the HTTP call. No long-lived credentials in your agent code. The envelope **is** the authorization.
 
 ---
 
