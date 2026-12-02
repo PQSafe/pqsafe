@@ -69,7 +69,7 @@ print(result.tx_id)    # "awx_sbx_..." (dry_run) or live txId
 print(result.status)   # "mock_confirmed" (dry_run) or API status
 ```
 
-In dry/mock mode (`dry_run=True` or `mock_mode=True`), signature, recipient-allowlist, and amount-ceiling checks still run, but `validFrom`/`validUntil` checks are skipped. Full temporal enforcement applies only to non-mock calls.
+In dry/mock mode (`dry_run=True` or `mock_mode=True`), signature, recipient-allowlist, and amount-ceiling checks still run, but `validFrom`/`validUntil` checks are skipped. Full temporal enforcement applies only to non-mock calls. The SDK does not perform replay checks, so two successive `pay(..., dry_run=True)` calls using the same signed envelope are not rejected as replays.
 
 Set `PQSAFE_API_KEY` in your environment and remove `dry_run=True` for live calls.
 
@@ -79,7 +79,7 @@ Set `PQSAFE_API_KEY` in your environment and remove `dry_run=True` for live call
 
 - **FIPS 204 ML-DSA-65 signing** — 128-bit post-quantum security; powered by `pqcrypto>=1.0.0`
 - **Policy enforcement** — amount ceiling, recipient allowlist, and validity window enforced before any payment is dispatched
-- **Replay protection** — 128-bit random nonce per envelope; envelopes cannot be reused
+- **Nonce generation and replay enforcement** — 128-bit random nonce per envelope; the SDK does not record consumed nonces. Callers or consuming services must persist consumed nonces and reject repeats to enforce single use
 - **Multi-rail routing** — Airwallex (live sandbox), Wise, Stripe, USDC on Base, x402 via the PQSafe API
 - **Framework plugins** — `langchain-pqsafe` and `crewai-pqsafe` wrap this SDK for one-line tool registration
 - **AP2 adapter** — interop with [Google AP2 mandates](https://github.com/google-agentic-commerce/AP2) (`pqsafe.adapters`)
