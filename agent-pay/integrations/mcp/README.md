@@ -12,7 +12,7 @@ PQSafe AgentPay MCP server — exposes post-quantum payment tools to Claude Desk
 | `pqsafe.create_envelope` | Issuer builds + ML-DSA-65 signs a SpendEnvelope |
 | `pqsafe.verify_envelope` | Standalone signature + schema verification |
 | `pqsafe.execute_payment` | Verify envelope + route payment to rail |
-| `pqsafe.get_envelope_status` | Inspect expiry, budget, revocation stub |
+| `pqsafe.get_envelope_status` | Inspect expiry, declared `maxAmount` ceiling (not a balance), revocation stub; does not authenticate the envelope or signature |
 
 ## Install
 
@@ -76,6 +76,8 @@ Once connected, Claude can:
 
 3. **Check envelope status**:
    > "What is the status of my SpendEnvelope? Is it expired?"
+
+   Status inspection only parses the caller-supplied `envelope_json`; it does not authenticate the envelope or verify its ML-DSA-65 signature. The returned `maxAmount` is the declared spending ceiling, not a verified remaining balance. Use `pqsafe.verify_envelope` to verify the signature, schema, and temporal validity before relying on the status.
 
 ## Mock mode
 
