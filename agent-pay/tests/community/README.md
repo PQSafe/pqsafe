@@ -25,7 +25,7 @@ A successful run exits with status 0 and reports:
 
 ```text
 Test Files  1 passed (1)
-     Tests  14 passed (14)
+     Tests  15 passed (15)
 ```
 
 ## 3. Add and run a community test
