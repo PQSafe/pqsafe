@@ -26,3 +26,21 @@ from pqsafe.canonical import canonical_json_string
 for value in [{"n": 200.0}, {"\uE000": "bmp", "\U00010000": "supplementary"}, {"memo": "-0.0"}]:
     print(canonical_json_string(value))
 ```
+
+## Current-source warning: negative-zero-like strings
+
+The `{"memo":"-0.0"}` difference is still present in the current source; it is not only a historical result. The [Python implementation](../python-sdk/src/pqsafe/canonical.py) applies `_normalize_neg_zero` to the entire serialized JSON string. Its `_NEG_ZERO_RE` substitution is not restricted to JSON number tokens, so it also rewrites `-0.0` inside a string value. The [TypeScript implementation](../agent-pay/src/canonical.ts) returns the `canonicalize` result without this post-processing and preserves the string. This is separate from numeric negative zero, which both helpers normalize to `0`.
+
+With the Python SDK from this checkout and its declared dependencies installed, run this benign offline reproducer from the repository root:
+
+```sh
+python - <<'PY'
+from pqsafe.canonical import canonical_json_string
+
+result = canonical_json_string({"memo": "-0.0"})
+print(result)
+assert result == '{"memo":"0"}'
+PY
+```
+
+The command prints `{"memo":"0"}`. By contrast, current TypeScript produces `{"memo":"-0.0"}`; its [positive canonicalization test](../agent-pay/tests/canonicalization.test.ts) also covers preservation of negative-zero-like strings alongside numeric `-0` normalization. Do not use the Python string result as evidence that the cross-SDK discrepancy has been resolved.
