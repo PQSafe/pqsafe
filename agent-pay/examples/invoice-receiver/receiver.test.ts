@@ -580,3 +580,22 @@ test('registration survives reopening before authorization and an identical retr
     receiver.close()
   }
 })
+
+test('a cap with more than two decimal places is rejected before provider activity', (t) => {
+  const { dbPath } = sandbox(t)
+  const provider = new DeterministicMockProvider()
+  const signed = approval({ nonce: nonce(), cap: 49.999 })
+  const terms = { ...termsFor(signed, 'INV-FRACTIONAL-CAP'), amountMinor: 4_999 }
+  const receiver = new InvoiceReceiver(dbPath, receiverConfig(), { provider, now: () => NOW })
+  try {
+    receiver.registerInvoice(JSON.parse(signed.envelopeJson).nonce, terms)
+    assertRejected('INVALID_APPROVAL', () => receiver.receive(signed, terms))
+    assert.equal(provider.calls, 0)
+    assert.deepEqual(durableCounts(dbPath, terms.invoiceId), {
+      authorizations: 0,
+      events: 0,
+    })
+  } finally {
+    receiver.close()
+  }
+})
