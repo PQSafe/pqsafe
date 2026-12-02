@@ -23,6 +23,8 @@ The agent calls `pay(signed_envelope, recipient="...", amount=..., memo="...")` 
 pip install pqsafe-agent-pay
 ```
 
+The normal pip installation requires `pqcrypto>=1.0.0`; it does not fall back to an installation without `pqcrypto`.
+
 For local development:
 
 ```bash
@@ -83,7 +85,7 @@ Set `PQSAFE_API_KEY` in your environment and remove `dry_run=True` for live call
 - **AP2 adapter** — interop with [Google AP2 mandates](https://github.com/google-agentic-commerce/AP2) (`pqsafe.adapters`)
 - **ACP adapter** — interop with [Stripe ACP Shared Payment Tokens](https://stripe.com/docs/agent-commerce) (`pqsafe.adapters`)
 - **Spend policy modes** — `SingleUsePolicy`, `PerTxCapPolicy`, `CumulativeCapPolicy` via `pqsafe.sprint2`
-- **Classical fallback** — if `pqcrypto` cannot be installed, Ed25519 is used (clearly marked; not post-quantum secure; not for production)
+- **Classical fallback** — for source or no-default-dependency environments only: if `pqcrypto` is unavailable and `cryptography` is installed separately, Ed25519 is used (clearly marked; not post-quantum secure; not for production)
 
 ---
 
