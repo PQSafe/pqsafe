@@ -488,3 +488,22 @@ test('an invoice exactly at a two-decimal cap is authorized and retries identica
     receiver.close()
   }
 })
+
+test('a valid signed approval requires explicit invoice registration', (t) => {
+  const { dbPath } = sandbox(t)
+  const provider = new DeterministicMockProvider()
+  const signed = approval({ nonce: nonce() })
+  const terms = termsFor(signed, 'INV-UNREGISTERED')
+  const receiver = new InvoiceReceiver(dbPath, receiverConfig(), { provider, now: () => NOW })
+  try {
+    assertRejected('UNREGISTERED_NONCE', () => receiver.receive(signed, terms))
+    assert.equal(provider.calls, 0)
+    assert.deepEqual(durableCounts(dbPath, terms.invoiceId), {
+      authorizations: 0,
+      events: 0,
+    })
+    assert.equal(receiver.reconcileInvoice(terms.invoiceId), undefined)
+  } finally {
+    receiver.close()
+  }
+})
