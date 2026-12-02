@@ -22,6 +22,8 @@ Design partners who prefer **"PQSafe as a service"** over self-hosting the SDK p
 
 ## Quick start
 
+**Prerequisite:** Python 3.11 or newer.
+
 ```bash
 cd api-reference
 export PQSAFE_MOCK_MODE=true  # credential-free local mock mode
