@@ -249,3 +249,13 @@ describe('canonical JSON root values', () => {
     }
   })
 })
+
+describe('canonical JSON string escape stability', () => {
+  it('escapes quotes, backslashes, and named controls but not solidus', () => {
+    const value = { labels: ['"', '\\', '\b', '\f', '\r', '/'] }
+    const expected = '{"labels":["\\\"","\\\\","\\b","\\f","\\r","/"]}'
+
+    expect(canonicalJsonString(value)).toBe(expected)
+    expect(canonicalJsonBytes(value)).toEqual(new TextEncoder().encode(expected))
+  })
+})
