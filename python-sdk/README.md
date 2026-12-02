@@ -102,7 +102,7 @@ Generate an ML-DSA-65 key pair. Returns a `KeyPair` with `.public_key` and `.sec
 | `issuer` | `str` | PQSafe address (`pq1` + 40 hex chars) |
 | `agent` | `str` | Agent identifier (1–128 chars) |
 | `max_amount` | `float` | Maximum spend allowed |
-| `currency` | `str` | ISO 4217 currency code (e.g. `"USD"`) |
+| `currency` | `str` | ISO 4217 currency code or crypto token symbol (e.g. `"USD"`, `"HKD"`, `"USDC"`); 3–5 characters, normalized to uppercase |
 | `allowed_recipients` | `list[str]` | Allowlist of recipient addresses |
 | `starts_in_seconds` | `int` | Delay before activation (default 0) |
 | `ttl_seconds` | `int` | Validity window in seconds (default 3600) |
