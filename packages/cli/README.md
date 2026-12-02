@@ -90,6 +90,8 @@ Local verification is instant and works offline. API verification additionally c
 
 A local `valid:true (local ML-DSA-65)` result means only that the ML-DSA-65 signature over the supplied `envelopeJson` is valid. Local verification does not validate the envelope schema or check the `validFrom`/`validUntil` time window, so an expired but correctly signed envelope still passes local verification.
 
+With `PQSAFE_TEST_MODE=true`, local verification also accepts placeholder signatures beginning with `00` and prints `valid:true [TEST MODE — placeholder signature accepted]`. This TEST MODE placeholder result is not cryptographic signature verification; unlike `valid:true (local ML-DSA-65)`, it does not indicate a valid ML-DSA-65 signature.
+
 ### `pqsafe revoke <envelope.json> [--reason "..."]`
 
 Revoke a SpendEnvelope via the PQSafe API.
@@ -113,7 +115,7 @@ pqsafe audit evt_abc123
 | Variable | Description |
 |---|---|
 | `PQSAFE_API_URL` | Override API base URL (default: `https://api.pqsafe.xyz`), for example `https://api.example.com`. |
-| `PQSAFE_TEST_MODE` | Set to `true` to skip real signing (placeholder signature). Matches Worker stub-mode behavior. |
+| `PQSAFE_TEST_MODE` | Set to `true` to skip real signing (placeholder signature) and make local verification accept placeholder signatures beginning with `00`, printing `valid:true [TEST MODE — placeholder signature accepted]`. A TEST MODE placeholder result is not cryptographic signature verification. Matches Worker stub-mode behavior. |
 | `REVOKE_API_KEY` | Bearer token for the revocation endpoint. |
 
 ## Threat model
