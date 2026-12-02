@@ -24,7 +24,7 @@ Design partners who prefer **"PQSafe as a service"** over self-hosting the SDK p
 
 ```bash
 cd api-reference
-cp .env.example .env          # fill in AIRWALLEX_CLIENT_ID, AIRWALLEX_API_KEY
+export PQSAFE_MOCK_MODE=true  # credential-free local mock mode
 pip install -e ".[dev]"
 uvicorn app.main:app --reload
 # open http://localhost:8000/docs
