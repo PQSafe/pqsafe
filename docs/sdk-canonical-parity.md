@@ -27,6 +27,38 @@ for value in [{"n": 200.0}, {"\uE000": "bmp", "\U00010000": "supplementary"}, {"
     print(canonical_json_string(value))
 ```
 
+## Current-source warning: whole-valued floats
+
+The `{"n":200.0}` difference is still present in the current source; it has not been fixed. TypeScript's `JSON.parse` represents the JSON number as a JavaScript `Number`, and the current [TypeScript implementation](../agent-pay/src/canonical.ts) delegates to `canonicalize`, which serializes the whole-valued number as `200`. Python's `json.loads` preserves the distinction between an integer and a float: parsing `200.0` produces a `float`. The current [Python implementation](../python-sdk/src/pqsafe/canonical.py) passes that value to `canonicaljson`, which serializes it as `200.0`; the subsequent `_normalize_neg_zero` pass only rewrites negative-zero forms and does not change this positive number.
+
+With the repository dependencies and the Python SDK from this checkout installed, run these benign offline reproducers from the repository root. The TypeScript command prints `{"n":200}` and asserts the current result:
+
+```sh
+node --import tsx --input-type=module - <<'JS'
+import assert from 'node:assert/strict';
+import { canonicalJsonString } from './agent-pay/src/canonical.ts';
+
+const result = canonicalJsonString(JSON.parse('{"n":200.0}'));
+console.log(result);
+assert.equal(result, '{"n":200}');
+JS
+```
+
+The Python command prints `{"n":200.0}` and asserts the current result:
+
+```sh
+python - <<'PY'
+import json
+from pqsafe.canonical import canonical_json_string
+
+result = canonical_json_string(json.loads('{"n":200.0}'))
+print(result)
+assert result == '{"n":200.0}'
+PY
+```
+
+The existing [positive TypeScript test](../agent-pay/tests/canonicalization.test.ts) already covers `200`, `200.0`, and `2e2`. These commands demonstrate that the same benign synthetic JSON currently produces different bytes in the two SDKs; the historical table alone does not establish this current behavior.
+
 ## Current-source warning: UTF-16 key ordering
 
 The U+E000/U+10000 difference is still present in the current source; it has not been resolved. Python orders these string keys by Unicode code point, so U+E000 (57344) precedes U+10000 (65536). TypeScript orders them by UTF-16 code unit, so U+10000 (whose first code unit is U+D800, or 55296) precedes U+E000. The current [TypeScript implementation](../agent-pay/src/canonical.ts) uses `canonicalize`, while the [Python implementation](../python-sdk/src/pqsafe/canonical.py) delegates key ordering to `canonicaljson` without converting keys to UTF-16 sort keys.
