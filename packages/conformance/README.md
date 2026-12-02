@@ -7,7 +7,7 @@ Standalone conformance test harness for the **AP2-PQ profile** — the dual-sign
 ## Install
 
 ```bash
-npm install --save-dev @pqsafe/conformance
+npm install --save-dev @pqsafe/conformance @noble/post-quantum
 ```
 
 ---
@@ -155,7 +155,7 @@ jobs:
         with:
           node-version: '20'
       - name: Install @pqsafe/conformance
-        run: npm install --no-save @pqsafe/conformance
+        run: npm install --no-save @pqsafe/conformance @noble/post-quantum
       - name: Run conformance suite
         run: npx pqsafe-conformance --impl ./path/to/your/verifier.js
       - name: Generate JSON report
