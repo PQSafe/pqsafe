@@ -80,7 +80,7 @@ The agent passes a JSON string to `pqsafe_pay`:
 ## Tool output
 
 ```
-Payment successful. txId=airwallex_txn_abc123 rail=stripe amount=49.99 USD recipient=anthropic.com/billing executedAt=2026-04-26T10:00:00.000Z
+Payment successful. txId=airwallex_txn_abc123 rail=airwallex amount=49.99 USD recipient=anthropic.com/billing executedAt=2026-04-26T10:00:00.000Z
 ```
 
 ## Production rail setup
