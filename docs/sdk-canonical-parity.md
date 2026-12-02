@@ -27,6 +27,37 @@ for value in [{"n": 200.0}, {"\uE000": "bmp", "\U00010000": "supplementary"}, {"
     print(canonical_json_string(value))
 ```
 
+## Current-source warning: UTF-16 key ordering
+
+The U+E000/U+10000 difference is still present in the current source; it has not been resolved. Python orders these string keys by Unicode code point, so U+E000 (57344) precedes U+10000 (65536). TypeScript orders them by UTF-16 code unit, so U+10000 (whose first code unit is U+D800, or 55296) precedes U+E000. The current [TypeScript implementation](../agent-pay/src/canonical.ts) uses `canonicalize`, while the [Python implementation](../python-sdk/src/pqsafe/canonical.py) delegates key ordering to `canonicaljson` without converting keys to UTF-16 sort keys.
+
+With the repository dependencies and the Python SDK from this checkout installed, run these benign offline reproducers from the repository root. The TypeScript command prints `{"𐀀":"supplementary","":"bmp"}` and asserts that U+10000 is first:
+
+```sh
+node --import tsx --input-type=module - <<'JS'
+import assert from 'node:assert/strict';
+import { canonicalJsonString } from './agent-pay/src/canonical.ts';
+
+const result = canonicalJsonString({'': 'bmp', '\u{10000}': 'supplementary'});
+console.log(result);
+assert.equal(result, '{"\u{10000}":"supplementary","":"bmp"}');
+JS
+```
+
+The Python command prints `{"":"bmp","𐀀":"supplementary"}` and asserts that U+E000 is first:
+
+```sh
+python - <<'PY'
+from pqsafe.canonical import canonical_json_string
+
+result = canonical_json_string({"": "bmp", "\U00010000": "supplementary"})
+print(result)
+assert result == '{"":"bmp","\U00010000":"supplementary"}'
+PY
+```
+
+The existing [positive TypeScript test](../agent-pay/tests/canonicalization.test.ts) covers this key pair, but the historical table alone does not establish the current Python behavior. The two commands above demonstrate that the current helpers still produce different bytes for this benign synthetic JSON object.
+
 ## Current-source warning: negative-zero-like strings
 
 The `{"memo":"-0.0"}` difference is still present in the current source; it is not only a historical result. The [Python implementation](../python-sdk/src/pqsafe/canonical.py) applies `_normalize_neg_zero` to the entire serialized JSON string. Its `_NEG_ZERO_RE` substitution is not restricted to JSON number tokens, so it also rewrites `-0.0` inside a string value. The [TypeScript implementation](../agent-pay/src/canonical.ts) returns the `canonicalize` result without this post-processing and preserves the string. This is separate from numeric negative zero, which both helpers normalize to `0`.
