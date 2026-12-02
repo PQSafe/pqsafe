@@ -81,7 +81,7 @@ Set `PQSAFE_API_KEY` in your environment and remove `dry_run=True` for live call
 - **Policy enforcement** — amount ceiling, recipient allowlist, and validity window enforced before any payment is dispatched
 - **Nonce generation and replay enforcement** — 128-bit random nonce per envelope; the SDK does not record consumed nonces. Callers or consuming services must persist consumed nonces and reject repeats to enforce single use
 - **Multi-rail routing** — Airwallex (live sandbox), Wise, Stripe, USDC on Base, x402 via the PQSafe API
-- **Framework plugins** — `langchain-pqsafe` and `crewai-pqsafe` wrap this SDK for one-line tool registration
+- **Framework plugins** — `langchain-pqsafe` and `crewai-pqsafe` provide one-line tool registration and call the PQSafe REST API directly over HTTP
 - **AP2 adapter** — interop with [Google AP2 mandates](https://github.com/google-agentic-commerce/AP2) (`pqsafe.adapters`)
 - **ACP adapter** — interop with [Stripe ACP Shared Payment Tokens](https://stripe.com/docs/agent-commerce) (`pqsafe.adapters`)
 - **Spend policy modes** — `SingleUsePolicy`, `PerTxCapPolicy`, `CumulativeCapPolicy` via `pqsafe.sprint2`
@@ -126,14 +126,14 @@ Dry/mock mode skips the HTTP call and `validFrom`/`validUntil` verification; sig
 
 ## Framework plugins
 
-For LangChain or CrewAI agents, install the framework-specific plugin instead — it wraps this SDK as a drop-in tool:
+For LangChain or CrewAI agents, install the framework-specific plugin instead — it provides a drop-in tool that calls the PQSafe REST API directly over HTTP:
 
 ```bash
 pip install langchain-pqsafe   # LangChain tool: PQSafePaymentTool
 pip install crewai-pqsafe      # CrewAI tool: PQSafePaymentTool
 ```
 
-Both plugins use this SDK under the hood — same envelope format, same signature verification, same rails.
+Both plugins send the same signed-envelope wire format to the PQSafe API for server-side signature verification and payment dispatch; they do not depend on or locally invoke this SDK.
 
 ---
 
