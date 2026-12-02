@@ -2,6 +2,8 @@
 
 Use the existing Vitest setup for small, deterministic tests that run offline without credentials or external services.
 
+**Prerequisites:** Node.js ≥ 20, npm ≥ 10.
+
 ## 1. Install in the package directory
 
 From a clean checkout, install dependencies in `agent-pay/`, not the repository root:
