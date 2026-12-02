@@ -54,7 +54,7 @@ envelope = create_envelope(
 # 3. Sign the envelope (post-quantum ML-DSA-65)
 signed = sign_envelope(envelope, keypair)
 
-# 4. Agent pays — all constraints enforced before dispatch
+# 4. Agent pays — signature, allowlist, and amount checks run in dry/mock mode
 result = pay(
     signed,
     recipient="supplier-uuid-here",
@@ -66,6 +66,8 @@ result = pay(
 print(result.tx_id)    # "awx_sbx_..." (dry_run) or live txId
 print(result.status)   # "mock_confirmed" (dry_run) or API status
 ```
+
+In dry/mock mode (`dry_run=True` or `mock_mode=True`), signature, recipient-allowlist, and amount-ceiling checks still run, but `validFrom`/`validUntil` checks are skipped. Full temporal enforcement applies only to non-mock calls.
 
 Set `PQSAFE_API_KEY` in your environment and remove `dry_run=True` for live calls.
 
@@ -114,7 +116,9 @@ Verify a `SignedEnvelope`. Raises `ValueError` on invalid signature or expired e
 
 ### `pay(signed_envelope, ...) -> PaymentResult`
 
-Verify the envelope and POST to `/v1/pay`. Accepts a `PaymentRequest`, plain dict, or keyword args (`recipient`, `amount`, `memo`, `api_key`, `base_url`, `dry_run`).
+Verify the envelope and, for non-mock calls, POST to `/v1/pay`. Accepts a `PaymentRequest`, plain dict, or keyword args (`recipient`, `amount`, `memo`, `api_key`, `base_url`, `dry_run`, `mock_mode`).
+
+Dry/mock mode skips the HTTP call and `validFrom`/`validUntil` verification; signature, recipient-allowlist, and amount-ceiling checks still run. Non-mock calls enforce the full validity window.
 
 ---
 
