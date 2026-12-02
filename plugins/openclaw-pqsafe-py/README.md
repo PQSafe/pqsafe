@@ -97,7 +97,7 @@ Returns `SkillResult` with `tx_id`, `status`, `rail` on success.
 
 #### `skill.set_envelope(issuer, agent, max_amount, currency, allowed_recipients, ...)`
 
-Pre-build and sign a single-use SpendEnvelope. Returns the signed envelope JSON for storage and use in one payment; create and sign a fresh envelope for each payment.
+Pre-build and sign a SpendEnvelope with a nonce. Returns the signed envelope JSON for storage and use in a payment; create and sign a fresh envelope for each payment. The SDK does not automatically reject reuse, so the consumer must persist consumed nonces and reject repeats.
 
 #### `skill.query(tx_id)`
 
