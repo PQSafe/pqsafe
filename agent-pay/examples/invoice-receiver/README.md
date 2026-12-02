@@ -95,6 +95,14 @@ receipts and one provider event after close/reopen/retry; mandate and invoice
 uniqueness; pinned issuer key and address; expiry, limits, minor units, and terms;
 rollback followed by safe retry; and pending reconciliation.
 
+Also run the separate final-settlement reconciliation suite from `agent-pay/`:
+
+```bash
+npx --no-install tsx --test examples/invoice-receiver/reconcile.test.ts
+```
+
+Both suites run offline without credentials.
+
 The example is intentionally outside the existing Node 20 Vitest suite. CI runs
 its independent TypeScript check and tests on Node 22.
 
