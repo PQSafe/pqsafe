@@ -18,12 +18,14 @@ npm install --save-dev @pqsafe/conformance
 
 ```js
 // my-verifier.js
-import { mlDsa65 } from '@noble/post-quantum/ml-dsa'
+import { createHash } from 'node:crypto'
+import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js'
 
 export default {
   async verify({ publicKey, message, signature }) {
     try {
-      const valid = mlDsa65.verify(publicKey, message, signature)
+      const fingerprint = createHash('sha256').update(message).digest()
+      const valid = ml_dsa65.verify(signature, fingerprint, publicKey)
       return { valid }
     } catch (err) {
       return { valid: false, reason: err.message }
