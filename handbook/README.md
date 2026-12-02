@@ -92,8 +92,7 @@ a { color: #0066cc; }
 If the `pqsafe/landing` project already uses Cloudflare Pages:
 
 1. Copy `handbook.md` to the project repo.
-2. Use Cloudflare Pages' built-in Markdown rendering: add `handbook.md` to the `public/` or static directory.
-3. Cloudflare Pages does not natively render Markdown — use Option A or Option C for rendered HTML.
+2. Add `handbook.md` to the `public/` or static directory. Cloudflare Pages will host it as a raw Markdown file; it does not natively render Markdown. Use Option A or Option C for rendered HTML.
 
 ### Option C: Standalone Pages project (fastest to ship)
 
