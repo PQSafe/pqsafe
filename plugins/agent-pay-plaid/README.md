@@ -4,7 +4,7 @@ Plaid Transfer API gated by PQSafe SpendEnvelope verification — ACH agent paym
 
 ## Why this exists
 
-Plaid reaches bank accounts through its bank-link network via ACH — a distinct rail from Stripe's payment infrastructure. By integrating PQSafe's ML-DSA-65 signed SpendEnvelope authorization layer here, AI agents can execute ACH transfers over Plaid with post-quantum spend controls (amount caps, recipient allowlists, nonce-replay prevention, and audit logging) without any dependency on Stripe or other processors. This gives PQSafe a foothold in the Plaid segment of ACH agent payments where a competing payment-auth layer would need to build separate Plaid coverage to match.
+Plaid reaches bank accounts through its bank-link network via ACH — a distinct rail from Stripe's payment infrastructure. By integrating PQSafe's ML-DSA-65 signed SpendEnvelope authorization layer here, AI agents can execute ACH transfers over Plaid with post-quantum spend controls (amount caps, recipient allowlists, nonce-replay prevention, and audit logging) without any dependency on Stripe or other processors. For recipient allowlists, an empty list rejects transfers, but a non-empty list without a literal `authorizationId` match only logs a warning and proceeds; callers must provide recipient-resolution logic to enforce a match (see step 3 under `client.protectedTransfer`). This gives PQSafe a foothold in the Plaid segment of ACH agent payments where a competing payment-auth layer would need to build separate Plaid coverage to match.
 
 ## Install
 
@@ -118,7 +118,7 @@ Returns `{ valid, envelope_id?, webhook_type?, webhook_code? }`.
 | Forged transfer request | ML-DSA-65 envelope signature verified before any Plaid call; invalid sig throws immediately |
 | Replay attack (same envelope reused) | Nonce recorded at PQSafe `/nonces/record` before Plaid call; second use of same nonce is rejected |
 | Amount overage | `amount.value ≤ maxAmount` enforced server-side before Plaid API call |
-| Unauthorized recipient | `allowedRecipients` allowlist checked; empty list blocks all transfers |
+| Unauthorized recipient | Empty `allowedRecipients` blocks all transfers; a non-empty list without a literal `authorizationId` match only logs a warning and proceeds, so callers must enforce a match with their own recipient-resolution logic (see step 3 above) |
 | Envelope expiry bypass | `validUntil` field checked in both test and production paths |
 | Quantum adversary forging signatures | ML-DSA-65 (NIST FIPS 204) — NIST Level 3 quantum-resistant; 3309-byte signatures |
 | Plaid webhook spoofing | Plaid RS256 JWT header verification (stub provided; wire `jose` for production) |
