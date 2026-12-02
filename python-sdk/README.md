@@ -118,6 +118,8 @@ Sign a `SpendEnvelope` with the issuer's ML-DSA-65 key pair.
 
 Verify a `SignedEnvelope`. Raises `ValueError` on invalid signature or an envelope that is expired or not yet active.
 
+If `public_key_bytes` is omitted, verification uses the `dsa_public_key` embedded in the `SignedEnvelope` (trust-on-first-use semantics). Receivers should pass an independently obtained issuer public key before relying on a payment. The example below passes `keypair.public_key` explicitly to pin verification to the expected issuer key.
+
 `skip_temporal` is keyword-only and defaults to `False`. Set `skip_temporal=True` to skip only the `validFrom`/`validUntil` checks; signature and schema validation still run.
 
 This offline example uses a correctly signed envelope that is not yet active:
@@ -150,6 +152,8 @@ print(parsed.agent)  # supplier-bot-v1
 ### `pay(signed_envelope, ...) -> PaymentResult`
 
 Verify the envelope and, for non-mock calls, POST to `/v1/pay`. Accepts a `PaymentRequest`, plain dict, or keyword args (`recipient`, `amount`, `memo`, `api_key`, `base_url`, `dry_run`, `mock_mode`).
+
+`pay()` provides no separate trusted-key argument. Its local verification uses the key embedded in the signed envelope, so receivers should call `verify_envelope` with an independently obtained issuer key before relying on a payment.
 
 Dry/mock mode skips the HTTP call and `validFrom`/`validUntil` verification; signature, recipient-allowlist, and amount-ceiling checks still run. Non-mock calls enforce the full validity window.
 
