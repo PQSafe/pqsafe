@@ -232,3 +232,20 @@ describe('canonicalJsonBytes UTF-8 stability', () => {
     )
   })
 })
+
+describe('canonical JSON root values', () => {
+  it('canonicalizes primitive and array roots as exact strings and UTF-8 bytes', () => {
+    const cases = [
+      [null, 'null'],
+      [true, 'true'],
+      ['Café', '"Café"'],
+      [-0, '0'],
+      [[1, 'two', false, null], '[1,"two",false,null]'],
+    ] as const
+
+    for (const [value, expected] of cases) {
+      expect(canonicalJsonString(value)).toBe(expected)
+      expect(canonicalJsonBytes(value)).toEqual(new TextEncoder().encode(expected))
+    }
+  })
+})
