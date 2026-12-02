@@ -501,3 +501,32 @@ test('strictly later SENT after confirmed PAID requires manual review across reo
   }
   assert.deepEqual(durableCounts(dbPath), { invoices: 1, events: 2, receipts: 1 })
 })
+
+test('a later mismatch rolls back the whole replay batch and permits a valid retry', (t) => {
+  const { dbPath, invoiceId, event } = approvedInvoice(t)
+  const reconciler = new InvoiceReconciler(dbPath)
+  try {
+    const processing = event(
+      'evt-atomic-processing',
+      'payout.transfer.processing',
+      '2026-01-01T00:01:00.000Z',
+    )
+    assert.throws(() => reconciler.replay(invoiceId, [
+      processing,
+      event(
+        'evt-atomic-mismatch',
+        'payout.transfer.sent',
+        '2026-01-01T00:02:00.000Z',
+        { amountMinor: 4_901 },
+      ),
+    ]), /must all match/)
+    assert.deepEqual(durableCounts(dbPath), { invoices: 0, events: 0, receipts: 0 })
+
+    const view = reconciler.replay(invoiceId, [processing])
+    assert.equal(view.providerStatus, 'processing')
+    assert.equal(view.eventCount, 1)
+  } finally {
+    reconciler.close()
+  }
+  assert.deepEqual(durableCounts(dbPath), { invoices: 1, events: 1, receipts: 0 })
+})
