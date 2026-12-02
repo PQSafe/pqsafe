@@ -82,6 +82,8 @@ pqsafe verify --api envelope.json   # POST to https://api.pqsafe.xyz/v1/mandates
 
 Local verification is instant and works offline. API verification additionally checks revocation status.
 
+A local `valid:true (local ML-DSA-65)` result means only that the ML-DSA-65 signature over the supplied `envelopeJson` is valid. Local verification does not validate the envelope schema or check the `validFrom`/`validUntil` time window, so an expired but correctly signed envelope still passes local verification.
+
 ### `pqsafe revoke <envelope.json> [--reason "..."]`
 
 Revoke a SpendEnvelope via the PQSafe API.
