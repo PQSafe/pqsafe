@@ -8,7 +8,7 @@ Cloudflare Worker exposing PQSafe AgentPay as MCP tools for Claude Desktop, Curs
 |------|-------------|
 | `pqsafe_create_envelope` | Build a SpendEnvelope JSON ready for ML-DSA-65 signing |
 | `pqsafe_pay` | Verify a signed envelope and execute a payment via the PQSafe API |
-| `pqsafe_check_balance` | Inspect envelope constraints (max amount, expiry, recipients) without making a payment |
+| `pqsafe_check_balance` | Unverified, read-only inspection of envelope constraints (max amount, expiry, recipients); `maxAmount` is a spending ceiling, not a verified remaining balance |
 | `pqsafe_commit_onchain` | Compute envelope and signature identifiers and return operator-backend instructions; does not submit an on-chain transaction |
 
 ## Claude Desktop config
@@ -78,7 +78,7 @@ Once connected via Claude Desktop, Claude can:
 User: I need Perplexity Pro to finish this research task. Can you pay for it?
 
 Claude: I'll use PQSafe to execute this payment autonomously.
-[calls pqsafe_check_balance → confirms $50 research budget available]
+[calls pqsafe_check_balance → inspects an unverified $50 spending ceiling, not a remaining balance]
 [calls pqsafe_pay → returns transferId awx_sbx_af82cb1e, status: SUBMITTED]
 
 Payment executed:
