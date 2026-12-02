@@ -42,7 +42,7 @@ const result = await pqsafe.pay(signedEnvelope, {
 })
 
 console.log(result.txId)    // e.g. "airwallex-tx-abc123"
-console.log(result.status)  // "success"
+console.log(result.status)  // e.g. "pending" or "settled"
 console.log(result.rail)    // "airwallex"
 ```
 
@@ -135,7 +135,7 @@ Returns a `PQSafeIntegration` object.
 | `request.amount` | `number` | Amount in the envelope's currency |
 | `request.memo` | `string?` | Optional human-readable reference |
 
-Returns `Promise<{ txId: string, status: string, rail: string }>`.
+Returns `Promise<PaymentResult>` with `{ txId: string, status: string, rail: string }`; `status` is a settlement status such as `"pending"` or `"settled"`.
 
 ---
 
