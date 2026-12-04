@@ -30,7 +30,7 @@
       {
         "@type": "DataDownload",
         "encodingFormat": "application/json",
-        "contentUrl": "https://pqsafe.xyz/stats/v1/index.json"
+        "contentUrl": "https://raw.githubusercontent.com/PQSafe/pqsafe/main/landing/stats/v1/index.json"
       }
     ],
     "temporalCoverage": "2026/..",
@@ -196,7 +196,7 @@
   <p style="margin-top:0.75rem;font-size:0.82rem;color:#475569;">
     Last updated: <span id="updated-ts" style="color:#64748b;font-family:monospace;">—</span>
     &nbsp;·&nbsp;
-    <a href="/stats/v1/index.json" style="color:#10b981;text-decoration:none;">Raw JSON ↗</a>
+    <a href="https://raw.githubusercontent.com/PQSafe/pqsafe/main/landing/stats/v1/index.json" style="color:#10b981;text-decoration:none;">Raw JSON ↗</a>
   </p>
 </div>
 
@@ -303,7 +303,7 @@
       <li>• These are raw download counts from npm and PyPI registries — not filtered for bot or CI traffic.</li>
       <li>• The Claude Code plugin is distributed via GitHub (not npm) — its usage is in the GitHub traffic above.</li>
       <li>• Packages marked <span class="badge-unpublished">not yet published</span> are roadmap items. They appear at zero until released.</li>
-      <li>• Data source: <a href="/stats/v1/index.json" style="color:#10b981;">pqsafe.xyz/stats/v1/index.json</a> · Updated daily via GitHub Actions.</li>
+      <li>• Data source: <a href="https://raw.githubusercontent.com/PQSafe/pqsafe/main/landing/stats/v1/index.json" style="color:#10b981;">Daily distribution snapshot</a> · Updated daily via GitHub Actions.</li>
       <li>• Contact: <a href="mailto:raymond@pqsafe.xyz" style="color:#10b981;">raymond@pqsafe.xyz</a></li>
     </ul>
   </div>
@@ -336,7 +336,7 @@
 
   let data;
   try {
-    const res = await fetch('/stats/v1/index.json');
+    const res = await fetch('https://raw.githubusercontent.com/PQSafe/pqsafe/main/landing/stats/v1/index.json');
     data = await res.json();
   } catch(e) {
     document.getElementById('content').innerHTML =

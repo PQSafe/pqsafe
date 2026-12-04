@@ -5,7 +5,7 @@
  *   6 total vectors
  *   5 runnable (have both jcs_base64url + mldsa_sig_base64url):
  *     - 4 positive  (tc1-minimal, tc2-array-ordering, tc3-decimal, tc4-retention)
- *     - 1 negative  (tc1-neg-tampered-payload — guards against pqcrypto 0.4.0 silent-accept)
+ *     - 1 negative  (tc1-neg-tampered-payload — checks rejection of altered payloads)
  *   1 skipped (tc5-tamper-detection — no ML-DSA sig, requires protocol-level logic)
  *
  * Two trivial mock Verifiers validate runner logic:

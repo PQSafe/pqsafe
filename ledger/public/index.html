@@ -60,7 +60,7 @@
       <a href="/api" class="hover:text-white transition-colors">API docs</a>
       <span id="live-dot" class="flex items-center gap-1.5">
         <span class="w-2 h-2 rounded-full bg-brand-400 animate-pulse-slow"></span>
-        <span class="text-brand-400 text-xs font-medium">LIVE</span>
+        <span class="text-brand-400 text-xs font-medium" id="ledger-mode">Sample data</span>
       </span>
     </div>
   </nav>
@@ -72,12 +72,10 @@
     </div>
 
     <h1 class="text-5xl sm:text-6xl font-bold tracking-tight text-white mb-4 leading-tight">
-      Every agent payment,<br class="hidden sm:block" />
-      <span class="text-brand-400">verified on-chain</span>
+      Agent payment<br class="hidden sm:block" />
+      <span class="text-brand-400">authorization records</span>
     </h1>
-    <p class="text-gray-400 text-lg max-w-xl mx-auto mb-14">
-      Anonymized authorization &amp; audit log. PQSafe signs each SpendEnvelope mandate (cap, payee scope, expiry); a licensed rail moves the money. Opt-in. Zero PII. ML-DSA-65 signed envelopes only.
-    </p>
+    <p id="ledger-description" class="text-gray-400 text-lg max-w-xl mx-auto mb-14">Three sample entries totaling USD 597 illustrate the ledger format.</p>
 
     <!-- Live counters -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto mb-16">
@@ -148,7 +146,34 @@
     // ---------------------------------------------------------------------------
     // Config — update to your deployed worker URL
     // ---------------------------------------------------------------------------
-    const API_BASE = 'https://pqsafe-ledger.YOUR_SUBDOMAIN.workers.dev'
+    const API_BASE = '' // Set to the ledger Worker URL to show its records.
+    const sampleTransfers = [
+  {
+    "envelopeHash": "38873dbcabfa4ab5be25050496d4a0c300000000000000000000000000000000",
+    "amountBucket": 199,
+    "rail": "airwallex",
+    "outcome": "success",
+    "createdAt": 1776252749
+  },
+  {
+    "envelopeHash": "ca7e295100944cefae24b7f192fbc83f00000000000000000000000000000000",
+    "amountBucket": 199,
+    "rail": "airwallex",
+    "outcome": "success",
+    "createdAt": 1776339149
+  },
+  {
+    "envelopeHash": "067f5e1afd744901869ac20521c0785900000000000000000000000000000000",
+    "amountBucket": 199,
+    "rail": "airwallex",
+    "outcome": "success",
+    "createdAt": 1776511949
+  }
+]
+    if (API_BASE) {
+      document.getElementById('ledger-mode').textContent = 'API records'
+      document.getElementById('ledger-description').textContent = 'Opt-in authorization records from the configured ledger.'
+    }
 
     // ---------------------------------------------------------------------------
     // Helpers
@@ -185,7 +210,7 @@
     function renderFeedItem(tx, index) {
       const style = OUTCOME_STYLE[tx.outcome] ?? 'bg-gray-700/30 text-gray-400 border-gray-600/30'
       return `
-        <a href="/tx/${tx.envelopeHash}"
+        <a href="${API_BASE ? '/tx/' + tx.envelopeHash : '#search-input'}" data-hash="${tx.envelopeHash}"
            class="feed-item flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-0 justify-between
                   bg-gray-900/60 border border-gray-800/60 rounded-xl px-5 py-4
                   hover:border-gray-700 hover:bg-gray-900/80 transition-all group"
@@ -199,7 +224,7 @@
             <div>
               <div class="text-sm text-white">
                 PQSafe authorized <span class="font-semibold text-brand-400">$${tx.amountBucket}</span>
-                · settled via <span class="font-medium">${RAIL_LABELS[tx.rail] ?? tx.rail}</span>
+                · rail <span class="font-medium">${RAIL_LABELS[tx.rail] ?? tx.rail}</span>
               </div>
               <div class="text-xs text-gray-600 hash-mono mt-0.5">${truncateHash(tx.envelopeHash)}</div>
             </div>
@@ -215,6 +240,12 @@
     // API calls
     // ---------------------------------------------------------------------------
     async function loadStats() {
+      if (!API_BASE) {
+        $('stat-transfers').textContent = sampleTransfers.length
+        $('stat-usd').textContent = formatUSD(sampleTransfers.reduce((sum, tx) => sum + tx.amountBucket, 0))
+        $('stat-agents').textContent = '1'
+        return
+      }
       try {
         const r = await fetch(`${API_BASE}/v1/stats`)
         if (!r.ok) return
@@ -227,6 +258,10 @@
 
     async function loadFeed() {
       const feed = $('feed')
+      if (!API_BASE) {
+        feed.innerHTML = sampleTransfers.map(renderFeedItem).join('')
+        return
+      }
       try {
         const r = await fetch(`${API_BASE}/v1/transfers?limit=20`)
         if (!r.ok) throw new Error('fetch failed')
@@ -253,6 +288,11 @@
 
       el.innerHTML = '<div class="text-xs text-gray-500 px-1">Looking up...</div>'
       try {
+        if (!API_BASE) {
+          const sample = sampleTransfers.find(tx => tx.envelopeHash === hash)
+          el.textContent = sample ? 'Sample entry · ' + formatUSD(sample.amountBucket) + ' via ' + RAIL_LABELS[sample.rail] : 'No matching sample.'
+          return
+        }
         const r = await fetch(`${API_BASE}/v1/transfers/${hash}`)
         if (r.status === 404) {
           el.innerHTML = '<div class="text-xs text-yellow-400 bg-yellow-900/20 border border-yellow-800/30 rounded-lg px-4 py-3">Transfer not found.</div>'
@@ -282,6 +322,14 @@
     // ---------------------------------------------------------------------------
     // Event wiring
     // ---------------------------------------------------------------------------
+    if (!API_BASE) {
+      $('feed').addEventListener('click', event => {
+        const item = event.target.closest('a[data-hash]')
+        if (!item) return
+        $('search-input').value = item.dataset.hash
+        lookupHash(item.dataset.hash)
+      })
+    }
     let searchTimer
     $('search-input').addEventListener('input', e => {
       clearTimeout(searchTimer)
@@ -297,7 +345,7 @@
     loadFeed()
 
     // Auto-refresh every 30s
-    setInterval(() => { loadStats(); loadFeed() }, 30_000)
+    if (API_BASE) setInterval(() => { loadStats(); loadFeed() }, 30_000)
   </script>
 </body>
 </html>

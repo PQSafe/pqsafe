@@ -120,7 +120,7 @@
 
 <script>
 const probes = [
-  { name: 'Verifier API',     purpose: 'Server-side envelope verification',     url: 'https://pqsafe-api-production.raymond-thu87.workers.dev/healthz' },
+  { name: 'Verifier API',     purpose: 'Server-side envelope verification',     healthJson: true, url: 'https://pqsafe-api-production.raymond-thu87.workers.dev/healthz' },
   { name: 'Test vectors',     purpose: 'AP2-PQ v1 canonical vectors',           url: 'https://pqsafe.xyz/spec/ap2-pq-test-vectors-v1.json' },
   { name: 'Landing',          purpose: 'pqsafe.xyz static site',                url: 'https://pqsafe.xyz/' },
   { name: 'Sandbox',          purpose: 'Public test issuer',                    url: 'https://sandbox.pqsafe.xyz/healthz', okIfReach: true },
@@ -135,8 +135,8 @@ const updatedTs = document.getElementById('updated-ts');
 
 function render(state) {
   tbody.innerHTML = state.map(p => {
-    const dot = p.status === 'ok' ? 'd-ok' : p.status === 'warn' ? 'd-warn' : p.status === 'down' ? 'd-down' : 'd-prob';
-    const lbl = p.status === 'ok' ? 'Operational' : p.status === 'warn' ? 'Degraded' : p.status === 'down' ? 'Unreachable' : 'Probing…';
+    const dot = p.status === 'ok' ? 'd-ok' : ['reach', 'warn'].includes(p.status) ? 'd-warn' : p.status === 'down' ? 'd-down' : 'd-prob';
+    const lbl = p.status === 'ok' ? 'Operational' : p.status === 'reach' ? 'Reachable only' : p.status === 'warn' ? 'Degraded' : p.status === 'down' ? 'Unreachable' : 'Probing…';
     return `<tr>
       <td class="p-3 font-medium">${p.name}</td>
       <td class="p-3 text-slate-600">${p.purpose}</td>
@@ -149,9 +149,10 @@ function render(state) {
 async function probeOne(p) {
   const t0 = performance.now();
   try {
-    const res = await fetch(p.url, { method: 'GET', mode: 'no-cors', cache: 'no-store' });
+    const res = await fetch(p.url, { method: 'GET', mode: p.okIfReach ? 'no-cors' : 'cors', cache: 'no-store' });
     const ms = Math.round(performance.now() - t0);
-    // no-cors gives opaque response with status 0; we only know "reachable"
+    if (res.type === 'opaque') return { ...p, status: 'reach', latency: ms };
+    if (!res.ok || (p.healthJson && (await res.json()).ok !== true)) return { ...p, status: 'down', latency: ms };
     return { ...p, status: 'ok', latency: ms };
   } catch (e) {
     const ms = Math.round(performance.now() - t0);
@@ -168,7 +169,7 @@ async function probeAll() {
   render(results);
   const allOk = results.every(r => r.status === 'ok');
   overallDot.className = 'dot ' + (allOk ? 'd-ok' : 'd-warn');
-  overallText.textContent = allOk ? 'All systems operational' : 'Some endpoints degraded';
+  overallText.textContent = allOk ? 'All systems operational' : 'See individual check results';
   updatedTs.textContent = new Date().toISOString();
 }
 
