@@ -1,31 +1,31 @@
 {
-  "updated": "2026-12-03T23:54:35.452Z",
+  "updated": "2026-12-04T13:03:42.309Z",
   "npm": {
     "@pqsafe/openclaw": {
-      "last_day": 0,
-      "last_week": 9,
-      "last_month": 22,
+      "last_day": 2,
+      "last_week": 10,
+      "last_month": 24,
       "published": true,
       "version": "0.1.0"
     },
     "@pqsafe/mcp-server": {
-      "last_day": 0,
-      "last_week": 8,
-      "last_month": 26,
+      "last_day": 2,
+      "last_week": 9,
+      "last_month": 28,
       "published": true,
       "version": "0.1.0"
     },
     "@pqsafe/agent-pay": {
-      "last_day": 7,
-      "last_week": 20,
-      "last_month": 52,
+      "last_day": 6,
+      "last_week": 25,
+      "last_month": 57,
       "published": true,
       "version": "0.1.1"
     },
     "@pqsafe/mastra": {
       "last_day": 5,
-      "last_week": 16,
-      "last_month": 43,
+      "last_week": 17,
+      "last_month": 48,
       "published": true,
       "version": "0.1.1"
     },
@@ -44,9 +44,9 @@
       "version": null
     },
     "@pqsafe/conformance": {
-      "last_day": 7,
-      "last_week": 14,
-      "last_month": 43,
+      "last_day": 3,
+      "last_week": 16,
+      "last_month": 46,
       "published": true,
       "version": "0.1.0"
     },
@@ -60,39 +60,39 @@
   },
   "pypi": {
     "langchain-pqsafe": {
-      "last_day": 4,
-      "last_week": 24,
-      "last_month": 118,
+      "last_day": 1,
+      "last_week": 22,
+      "last_month": 114,
       "published": true
     },
     "crewai-pqsafe": {
-      "last_day": 2,
-      "last_week": 9,
-      "last_month": 41,
+      "last_day": 1,
+      "last_week": 10,
+      "last_month": 42,
       "published": true
     },
     "pqsafe-agent-pay": {
-      "last_day": 1,
-      "last_week": 15,
-      "last_month": 60,
+      "last_day": 5,
+      "last_week": 19,
+      "last_month": 65,
       "published": true
     }
   },
   "github": {
     "stars": 1,
     "forks": 0,
-    "open_issues": 9,
+    "open_issues": 10,
     "url": "https://github.com/PQSafe/pqsafe"
   },
   "totals": {
-    "npm_total_last_month": 186,
-    "npm_total_last_week": 67,
-    "npm_total_last_day": 19,
-    "pypi_total_last_month": 219,
-    "pypi_total_last_week": 48,
+    "npm_total_last_month": 203,
+    "npm_total_last_week": 77,
+    "npm_total_last_day": 18,
+    "pypi_total_last_month": 221,
+    "pypi_total_last_week": 51,
     "pypi_total_last_day": 7,
-    "combined_last_month": 405,
-    "combined_last_week": 115,
-    "combined_last_day": 26
+    "combined_last_month": 424,
+    "combined_last_week": 128,
+    "combined_last_day": 25
   }
 }
