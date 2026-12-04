@@ -8,7 +8,7 @@ Matching the bar set by [Stripe Agent Toolkit](https://github.com/stripe/agent-t
 
 | Framework | Package | Install | Status |
 |---|---|---|---|
-| **LangChain** | `@pqsafe/agent-pay-langchain` | `npm install @pqsafe/agent-pay-langchain` | [![npm](https://img.shields.io/npm/v/@pqsafe/agent-pay-langchain.svg)](https://www.npmjs.com/package/@pqsafe/agent-pay-langchain) |
+| **LangChain** | `@pqsafe/agent-pay-langchain` | [Source checkout](./langchain/README.md#mock-mode) | Not currently available from npm |
 | **CrewAI** | `crewai-pqsafe` | `pip install crewai-pqsafe` | [![PyPI](https://img.shields.io/pypi/v/crewai-pqsafe.svg)](https://pypi.org/project/crewai-pqsafe/) |
 | **MCP** | `@pqsafe/mcp-server` | `npx @pqsafe/mcp-server` | [![npm](https://img.shields.io/npm/v/@pqsafe/mcp-server.svg)](https://www.npmjs.com/package/@pqsafe/mcp-server) |
 | **Mastra** | `@pqsafe/mastra` | `npm install @pqsafe/mastra` | [![npm](https://img.shields.io/npm/v/@pqsafe/mastra.svg)](https://www.npmjs.com/package/@pqsafe/mastra) *(experimental)* |
@@ -17,9 +17,7 @@ Matching the bar set by [Stripe Agent Toolkit](https://github.com/stripe/agent-t
 
 ## LangChain
 
-```bash
-npm install @pqsafe/agent-pay-langchain @langchain/core
-```
+`@pqsafe/agent-pay-langchain` is not currently available from npm. Use a source checkout and follow the guide's [local core SDK build and integration installation steps](./langchain/README.md#mock-mode).
 
 ```typescript
 import { PQSafePaymentTool } from '@pqsafe/agent-pay-langchain'
@@ -43,11 +41,11 @@ from crewai_pqsafe import PQSafePaymentTool
 
 finance_agent = Agent(
     role="Finance Agent",
-    tools=[PQSafePaymentTool(mock_mode=True)],
+    tools=[PQSafePaymentTool()],
 )
 ```
 
-[Full docs](./crewai/README.md)
+[Full docs](../../plugins/crewai-pqsafe/README.md)
 
 ---
 
@@ -74,18 +72,24 @@ Tools exposed: `pqsafe.create_envelope`, `pqsafe.verify_envelope`, `pqsafe.execu
 
 ## Mastra *(experimental)*
 
+Two source packages in this repository use the npm name `@pqsafe/mastra`, but their APIs are not interchangeable:
+
+- [`agent-pay/integrations/mastra`](./mastra/README.md) provides `pqsafeToolConfig` and the local/mock-mode `createPQSafeIntegration({ mockMode: true })`.
+- [`plugins/mastra-pqsafe`](../../plugins/mastra-pqsafe/README.md) provides the HTTP integration configured with `createPQSafeIntegration({ apiUrl: 'https://api.pqsafe.xyz/v1' })`.
+
+The following example uses the published HTTP package:
+
 ```bash
-npm install @pqsafe/mastra @mastra/core
+npm install @pqsafe/mastra
 ```
 
 ```typescript
-import { createTool } from '@mastra/core'
-import { pqsafeToolConfig } from '@pqsafe/mastra'
+import { createPQSafeIntegration } from '@pqsafe/mastra'
 
-const pqsafeTool = createTool(pqsafeToolConfig)
+const pqsafe = createPQSafeIntegration({ apiUrl: 'https://api.pqsafe.xyz/v1' })
 ```
 
-[Full docs](./mastra/README.md)
+[Full docs](../../plugins/mastra-pqsafe/README.md)
 
 ---
 
@@ -98,32 +102,40 @@ wallet (PQSafe extension)
         ▼
   SignedEnvelope (authorization token)
         │
-        ├── LangChain PQSafePaymentTool    ← @pqsafe/agent-pay-langchain
-        ├── CrewAI PQSafePaymentTool       ← crewai-pqsafe
-        ├── MCP server                     ← @pqsafe/mcp-server (stdio)
-        └── Mastra pqsafeToolConfig        ← @pqsafe/mastra
-              │
-              ▼
-        @pqsafe/agent-pay (core SDK)
-          ├── verifyEnvelope()             ← ML-DSA-65 verify
-          ├── allowlist check
-          ├── amount ceiling check
-          └── routePayment()              ← airwallex / stripe / wise / usdc-base / x402
+        ├── Local SDK integrations
+        │     ├── LangChain PQSafePaymentTool  ← @pqsafe/agent-pay-langchain
+        │     ├── MCP server                   ← @pqsafe/mcp-server (stdio)
+        │     └── Mastra pqsafeToolConfig      ← agent-pay/integrations/mastra (source)
+        │           │
+        │           ▼
+        │     @pqsafe/agent-pay (core SDK)
+        │       ├── verifyEnvelope()           ← ML-DSA-65 verify
+        │       ├── allowlist check
+        │       ├── amount ceiling check
+        │       └── routePayment()             ← airwallex / stripe / wise / usdc-base / x402
+        │
+        └── HTTP integrations
+              ├── CrewAI PQSafePaymentTool       ← crewai-pqsafe (published)
+              └── Mastra createPQSafeIntegration ← @pqsafe/mastra (published)
+                    │
+                    ▼
+              PQSafe REST API
 ```
 
 ## Mock mode
 
-Every integration supports mock mode — runnable with zero credentials:
+The integrations below support mock mode — runnable with zero credentials:
 
 | Framework | How to enable |
 |---|---|
 | LangChain | `new PQSafePaymentTool({ envelope, mockMode: true })` |
-| CrewAI | `PQSafePaymentTool(mock_mode=True)` |
+| CrewAI ([source checkout](./crewai/README.md#mock-mode) only) | `PQSafePaymentTool(mock_mode=True)` |
 | MCP | `pqsafe.execute_payment` with `mock_mode: true` |
-| Mastra | `createPQSafeIntegration({ mockMode: true })` |
+| Mastra (`agent-pay/integrations/mastra`) | `createPQSafeIntegration({ mockMode: true })` |
 
 ## Core SDK
 
-All integrations are thin wrappers around [`@pqsafe/agent-pay`](../README.md).
-The SDK is the single source of truth for envelope verification, guard-rails,
-and rail routing.
+For integrations that use it, [`@pqsafe/agent-pay`](../README.md) provides local
+envelope verification, guard-rails, and rail routing. The published CrewAI and
+Mastra packages are HTTP clients for the PQSafe REST API rather than local
+wrappers around the core SDK.

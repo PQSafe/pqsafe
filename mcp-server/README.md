@@ -8,7 +8,28 @@ Cloudflare Worker exposing PQSafe AgentPay as MCP tools for Claude Desktop, Curs
 |------|-------------|
 | `pqsafe_create_envelope` | Build a SpendEnvelope JSON ready for ML-DSA-65 signing |
 | `pqsafe_pay` | Verify a signed envelope and execute a payment via the PQSafe API |
-| `pqsafe_check_balance` | Inspect envelope constraints (max amount, expiry, recipients) without making a payment |
+| `pqsafe_check_balance` | Unverified, read-only inspection of envelope constraints (max amount, expiry, recipients); `maxAmount` is a spending ceiling, not a verified remaining balance |
+| `pqsafe_commit_onchain` | Compute envelope and signature identifiers and return operator-backend instructions; does not submit an on-chain transaction |
+
+### `pqsafe_check_balance` required inputs
+
+The advertised `tools/call` schema requires all three arguments:
+
+- `envelope_json`: the canonical envelope JSON string.
+- `signature`: the ML-DSA-65 signature, hex-encoded.
+- `dsa_public_key`: the issuer's ML-DSA-65 public key, hex-encoded.
+
+`signature` and `dsa_public_key` are required schema inputs, but `pqsafe_check_balance` does not use them to authenticate the envelope: it only parses `envelope_json` locally. The inspection is unverified and read-only; signature verification happens when `pqsafe_pay` calls the PQSafe API.
+
+### `pqsafe_commit_onchain` required inputs
+
+The advertised `tools/call` schema requires all three arguments:
+
+- `envelope_json`: the canonical envelope JSON string from the signed envelope.
+- `signature`: the ML-DSA-65 signature, hex-encoded.
+- `airwallex_tx_id`: the Airwallex transaction ID returned by `pqsafe_pay`.
+
+`pqsafe_commit_onchain` derives its returned `envelopeId` locally with SHA-256 over the `envelope_json` bytes. This local reference is not interchangeable with the core SDK's Keccak-256 `computeEnvelopeId()` result used as the on-chain primary key. The tool returns operator-backend instructions for `commitEnvelopeToArbitrum()` and does not submit an on-chain transaction.
 
 ## Claude Desktop config
 
@@ -77,7 +98,7 @@ Once connected via Claude Desktop, Claude can:
 User: I need Perplexity Pro to finish this research task. Can you pay for it?
 
 Claude: I'll use PQSafe to execute this payment autonomously.
-[calls pqsafe_check_balance → confirms $50 research budget available]
+[calls pqsafe_check_balance → inspects an unverified $50 spending ceiling, not a remaining balance]
 [calls pqsafe_pay → returns transferId awx_sbx_af82cb1e, status: SUBMITTED]
 
 Payment executed:
@@ -94,7 +115,7 @@ Claude Desktop / Cursor
         |
         | MCP (HTTP POST /mcp)
         v
-pqsafe-mcp.pqsafe.xyz  (this Cloudflare Worker)
+mcp.pqsafe.xyz  (this Cloudflare Worker)
         |
         | REST (HTTPS POST /v1/pay)
         v

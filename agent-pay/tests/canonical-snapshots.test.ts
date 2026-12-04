@@ -217,4 +217,45 @@ describe('canonicalJsonString stability', () => {
   it('array with mixed types snapshots', () => {
     expect(canonicalJsonString({ list: [1, 'two', true, null, { x: 3 }] })).toMatchSnapshot()
   })
+
+  it('preserves non-ASCII labels and their array order', () => {
+    expect(canonicalJsonString({ labels: ['Café', '東京', 'Москва'] })).toBe(
+      '{"labels":["Café","東京","Москва"]}',
+    )
+  })
+})
+
+describe('canonicalJsonBytes UTF-8 stability', () => {
+  it('encodes non-ASCII labels and their array order as exact UTF-8 bytes', () => {
+    expect(canonicalJsonBytes({ labels: ['Café', '東京', 'Москва'] })).toEqual(
+      new TextEncoder().encode('{"labels":["Café","東京","Москва"]}'),
+    )
+  })
+})
+
+describe('canonical JSON root values', () => {
+  it('canonicalizes primitive and array roots as exact strings and UTF-8 bytes', () => {
+    const cases = [
+      [null, 'null'],
+      [true, 'true'],
+      ['Café', '"Café"'],
+      [-0, '0'],
+      [[1, 'two', false, null], '[1,"two",false,null]'],
+    ] as const
+
+    for (const [value, expected] of cases) {
+      expect(canonicalJsonString(value)).toBe(expected)
+      expect(canonicalJsonBytes(value)).toEqual(new TextEncoder().encode(expected))
+    }
+  })
+})
+
+describe('canonical JSON string escape stability', () => {
+  it('escapes quotes, backslashes, and named controls but not solidus', () => {
+    const value = { labels: ['"', '\\', '\b', '\f', '\r', '/'] }
+    const expected = '{"labels":["\\\"","\\\\","\\b","\\f","\\r","/"]}'
+
+    expect(canonicalJsonString(value)).toBe(expected)
+    expect(canonicalJsonBytes(value)).toEqual(new TextEncoder().encode(expected))
+  })
 })

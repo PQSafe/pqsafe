@@ -46,6 +46,11 @@ Node 22 may print an `ExperimentalWarning` for `node:sqlite`.
    persisted receipt without calling the provider again, including after the
    database is closed and reopened.
 
+The sandbox uses two-decimal currencies: `maxAmount` is multiplied by 100 and
+must have at most two decimal places, so `amountMinor` represents hundredths of
+the major currency unit. For example, `49.99` corresponds to `amountMinor: 4999`.
+A cap with more than two decimal places is rejected as `INVALID_APPROVAL`.
+
 The demo uses a fixed synthetic seed for reproducibility. This is not key
 persistence or key management for production.
 
@@ -94,6 +99,14 @@ acceptance with no confirmed/settled timestamp or settlement record; identical
 receipts and one provider event after close/reopen/retry; mandate and invoice
 uniqueness; pinned issuer key and address; expiry, limits, minor units, and terms;
 rollback followed by safe retry; and pending reconciliation.
+
+Also run the separate final-settlement reconciliation suite from `agent-pay/`:
+
+```bash
+npx --no-install tsx --test examples/invoice-receiver/reconcile.test.ts
+```
+
+Both suites run offline without credentials.
 
 The example is intentionally outside the existing Node 20 Vitest suite. CI runs
 its independent TypeScript check and tests on Node 22.

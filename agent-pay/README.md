@@ -36,13 +36,17 @@ npm install @pqsafe/agent-pay
 
 ## Quickstart
 
+Run with `PQSAFE_MOCK_MODE=1` to use the offline mock rail.
+
 ```typescript
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js'
 import { createEnvelope, signEnvelope, executeAgentPayment } from '@pqsafe/agent-pay'
 
+const { secretKey: dsaSecretKey, publicKey: dsaPublicKey } = ml_dsa65.keygen()
+
 // 1. Operator issues a scoped envelope
 const envelope = createEnvelope({
-  issuer: 'pq1a1b2c3d...',           // PQSafe address
+  issuer: 'pq1a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0', // Synthetic 20-byte PQSafe address
   agent: 'supplier-bot-v1',
   maxAmount: 200,
   currency: 'USD',
@@ -60,9 +64,9 @@ const result = await executeAgentPayment(signed, {
   memo: 'Invoice #42',
 })
 
-console.log(result.txId)    // e.g. "airwallex-tx-abc123"
-console.log(result.status)  // "success"
-console.log(result.rail)    // "airwallex"
+console.log(result.txId)              // e.g. "awx_sbx_..."
+console.log('success:', result.success) // success: true
+console.log(result.rail)              // "airwallex"
 ```
 
 ---
@@ -71,11 +75,11 @@ console.log(result.rail)    // "airwallex"
 
 - **FIPS 204 ML-DSA-65 signing** — 128-bit post-quantum security; envelopes are quantum-resistant by default
 - **Policy enforcement** — amount ceiling, recipient allowlist, and validity window checked before any payment is dispatched
-- **Replay protection** — 128-bit random nonce per envelope; no envelope can be reused
-- **Multi-rail dispatch** — PQSafe authorizes; licensed rails (Airwallex live sandbox, Wise, Stripe, USDC on Base, x402) move the money (stubs ready for all except Airwallex)
+- **Replay protection** — `createEnvelope()` generates a 128-bit random nonce; preventing envelope reuse requires callers to record and reject consumed nonces, which the core SDK does not do
+- **Multi-rail dispatch** — PQSafe authorizes; adapter-backed rails cover Airwallex live sandbox, Wise sandbox, Stripe test mode, USDC on Base Sepolia testnet, and x402 via a local mock server with simulated payment proof
 - **Arbitrum audit anchoring** — optional on-chain commitment of envelope hash + signature fingerprint for immutable audit trails
 - **Zero key storage** — the SDK never persists private keys; caller injects them per-call
-- **13 guardrail tests** — sign/verify, tamper detection, policy enforcement, temporal expiry
+- **Vitest suite** — includes sign/verify, tamper detection, policy enforcement, temporal expiry, and other coverage
 - **ESM + CJS builds** — works in Node.js, edge runtimes, and bundlers
 
 ---
@@ -85,10 +89,10 @@ console.log(result.rail)    // "airwallex"
 | Rail | Status | Notes |
 |---|---|---|
 | `airwallex` | **Live sandbox** | OAuth2 client-credentials + `/transfers/create`. Real transfers verified — see [DEMO_RECEIPTS.md](DEMO_RECEIPTS.md) |
-| `wise` | Stub | Wise Business API |
-| `stripe` | Stub | Stripe PaymentIntents |
-| `usdc-base` | Stub | Coinbase CDP / viem on Base |
-| `x402` | Stub | HTTP 402 micropayment protocol |
+| `wise` | **Adapter-backed — Wise sandbox** | Wise Business API — [demo guide](demo/WISE_SANDBOX.md) |
+| `stripe` | **Adapter-backed — Stripe test mode** | Stripe PaymentIntents — [demo guide](demo/STRIPE_SANDBOX.md) |
+| `usdc-base` | **Adapter-backed — Base Sepolia testnet** | Coinbase CDP / viem on Base — [demo guide](demo/USDC_SEPOLIA.md) |
+| `x402` | **Adapter-backed — local mock** | HTTP 402 micropayment protocol with simulated payment proof — [demo guide](demo/X402_DEMO.md) |
 
 ---
 
@@ -124,7 +128,10 @@ const onchain = await commitEnvelopeToArbitrum(signed, envelope, {
   privateKey: process.env.ARBITRUM_PRIVATE_KEY,
   chainId: 421614,  // Arbitrum Sepolia
   keccak256: (data) => keccak_256(data),
-  signTx: /* inject viem signTransaction */,
+  signTx: async (txParams, privateKey) => {
+    const { signTransaction } = await import('viem/accounts')
+    return signTransaction({ ...txParams, privateKey: privateKey as `0x${string}` })
+  },
 })
 // onchain.txHash — Arbitrum transaction hash
 // onchain.envelopeId — on-chain primary key
@@ -145,7 +152,7 @@ npm run demo
 # Live Airwallex sandbox
 export AIRWALLEX_CLIENT_ID=<your sandbox client id>
 export AIRWALLEX_API_KEY=<your sandbox api key>
-export AIRWALLEX_ENV=demo
+export AIRWALLEX_ENV=sandbox
 npm run demo
 
 # Claude multi-agent + Arbitrum demo
@@ -159,7 +166,7 @@ See [DEMO_RECEIPTS.md](DEMO_RECEIPTS.md) for verified sandbox transfer IDs with 
 ## Tests
 
 ```bash
-npm test    # 13 guardrail tests — sign/verify, tamper detection, policy enforcement
+npm test    # Run the Vitest suite
 ```
 
 ---
@@ -167,7 +174,7 @@ npm test    # 13 guardrail tests — sign/verify, tamper detection, policy enfor
 ## Security model
 
 - **ML-DSA-65** (NIST FIPS 204) — 128-bit post-quantum security for signing
-- Envelopes are replay-protected by a 128-bit random nonce
+- Envelopes created by `createEnvelope()` include a 128-bit random nonce; the core SDK does not prevent envelope reuse, so callers requiring single use must record and reject consumed nonces
 - Time-bounded by `validFrom` / `validUntil`
 - Recipient allowlist is part of the signed payload — cannot be altered without invalidating the signature
 - The SDK never stores keys — caller provides them per-call

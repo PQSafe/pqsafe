@@ -12,7 +12,7 @@ Post-quantum signed SpendEnvelopes for AI agent payments — packaged as a Claud
 | `commands/pqsafe-revoke` | Slash command to revoke and write an audit-log entry |
 | `agents/payment-reviewer` | Sub-agent that reviews PRs for payment-security boundary checks |
 
-For the production runtime, recommend the user also install `@pqsafe/mcp-server` so the same operations are available across all Claude sessions as MCP tools (see SKILL.md "Path C").
+The repository also contains a self-hosted MCP server in `mcp-server/`; see `mcp-server/README.md` for its HTTP configuration and tools. Its package is marked private, and it exposes a separate tool interface rather than the plugin's three operations under the same names.
 
 ## Install
 
@@ -22,23 +22,18 @@ For the production runtime, recommend the user also install `@pqsafe/mcp-server`
 /plugin install pqsafe
 ```
 
-### Option 2 — Local install from this repo (today)
+### Option 2 — Load locally from this repo (today)
 
 ```bash
 # Clone the PQSafe monorepo
 git clone https://github.com/PQSafe/pqsafe.git
 cd pqsafe
 
-# Symlink the plugin into your Claude Code plugins directory
-ln -s "$(pwd)/plugins/claude-pqsafe" "$HOME/.claude/plugins/pqsafe"
-
-# Restart Claude Code (or run /plugin reload)
+# Load the plugin directly for this Claude Code session
+claude --plugin-dir ./plugins/claude-pqsafe
 ```
 
-After install, verify:
-```
-/pqsafe-create --help
-```
+In that session, type `/` and confirm that the `pqsafe` commands are listed.
 
 ## Environment
 
@@ -55,19 +50,19 @@ export PQSAFE_TEST_MODE=true
 Issue a mandate that lets `travel-agent-v1` spend up to USD 100 to two specific recipients for the next hour:
 
 ```
-/pqsafe-create travel-agent-v1 100 USD recipient_xyz,recipient_abc
+/pqsafe:pqsafe-create travel-agent-v1 100 USD recipient_xyz,recipient_abc
 ```
 
 Verify before honoring it (also runs automatically if you wire `verify_envelope` into the agent's `before_tool_call` hook):
 
 ```
-/pqsafe-verify ./pqsafe-envelope-travel-agent-v1-1715000000.json
+/pqsafe:pqsafe-verify ./pqsafe-envelope-travel-agent-v1-1715000000.json
 ```
 
 Revoke if the agent goes off-script:
 
 ```
-/pqsafe-revoke ./pqsafe-envelope-travel-agent-v1-1715000000.json agent_compromised
+/pqsafe:pqsafe-revoke ./pqsafe-envelope-travel-agent-v1-1715000000.json agent_compromised
 ```
 
 ## How it relates to the other PQSafe surfaces
@@ -78,9 +73,9 @@ Revoke if the agent goes off-script:
 | `@pqsafe/openclaw` | Builder ships an OpenClaw-compatible agent (open-source `pqsafe-pay` skill — clone/self-host) |
 | `langchain-pqsafe` (PyPI) | LangChain-based agent runtime |
 | `crewai-pqsafe` | CrewAI multi-agent orchestration |
-| `@pqsafe/mcp-server` | Production runtime — universal MCP tool, works in any MCP-aware client |
+| `mcp-server/` Cloudflare Worker | Self-hosted MCP tools for MCP-aware clients; see [HTTP configuration](../../mcp-server/README.md#claude-desktop-config) |
 
-All surfaces wrap the same core `@pqsafe/agent-pay` library. Same signatures, same audit ledger, same FIDO AP2-PQ profile.
+Local TypeScript SDK wrappers such as `@pqsafe/openclaw` wrap the core `@pqsafe/agent-pay` library. The `langchain-pqsafe` and `crewai-pqsafe` plugins are HTTP integrations that call the PQSafe REST API directly rather than depending on or locally invoking an SDK. Same signatures, same audit ledger, same FIDO AP2-PQ profile.
 
 ## Truth-guards
 

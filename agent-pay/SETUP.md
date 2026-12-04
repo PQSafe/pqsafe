@@ -3,7 +3,7 @@
 ## Quick start (mock mode — no credentials needed)
 
 ```bash
-cd /Users/tun/Projects/pqsafe/agent-pay
+cd agent-pay
 npm install
 npm run demo
 ```
@@ -35,7 +35,7 @@ export AIRWALLEX_CLIENT_ID="<your-demo-client-id>"
 export AIRWALLEX_API_KEY="<your-demo-api-key>"
 export AIRWALLEX_ENV="sandbox"   # optional; "sandbox" is default
 
-cd /Users/tun/Projects/pqsafe/agent-pay
+cd agent-pay
 npm run demo
 ```
 
@@ -79,15 +79,15 @@ Useful if you want to record the demo without making real sandbox calls.
 | Guard rails (sig + schema + time + allowlist + amount) | **REAL** |
 | Airwallex OAuth2 login | **REAL** (once creds are set) |
 | Airwallex `/transfers/create` call | **REAL** (once creds are set) |
-| Wise / Stripe / USDC-Base / x402 rails | Stubbed — throw on call |
+| Wise rail | Adapter-backed; Wise sandbox — [demo guide](demo/WISE_SANDBOX.md) |
+| Stripe rail | Adapter-backed; Stripe test mode — [demo guide](demo/STRIPE_SANDBOX.md) |
+| USDC-Base rail | Adapter-backed; Base Sepolia testnet — [demo guide](demo/USDC_SEPOLIA.md) |
+| x402 rail | Adapter-backed; local mock server with simulated payment proof — [demo guide](demo/X402_DEMO.md) |
 
 ## Next integrations (priority order)
 
 1. **Airwallex sandbox credentials** — set env vars, run `npm run demo`, record video
 2. **Beneficiary cache** — real Airwallex payouts need a beneficiary record; currently we inline bank details
-3. **Wise rail** — second rail for routing diversity
-4. **USDC-Base rail** — crypto path for agent-to-agent payments
-5. **x402 rail** — HTTP-402 agent-to-agent protocol (Coinbase primitive)
 
 ## Troubleshooting
 

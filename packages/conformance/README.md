@@ -7,7 +7,7 @@ Standalone conformance test harness for the **AP2-PQ profile** — the dual-sign
 ## Install
 
 ```bash
-npm install --save-dev @pqsafe/conformance
+npm install --save-dev @pqsafe/conformance @noble/post-quantum
 ```
 
 ---
@@ -18,12 +18,12 @@ npm install --save-dev @pqsafe/conformance
 
 ```js
 // my-verifier.js
-import { mlDsa65 } from '@noble/post-quantum/ml-dsa'
+import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js'
 
 export default {
   async verify({ publicKey, message, signature }) {
     try {
-      const valid = mlDsa65.verify(publicKey, message, signature)
+      const valid = ml_dsa65.verify(signature, message, publicKey)
       return { valid }
     } catch (err) {
       return { valid: false, reason: err.message }
@@ -38,7 +38,7 @@ export default {
 npx pqsafe-conformance --impl ./my-verifier.js
 ```
 
-**Expected output (all 6 passing):**
+**Expected output using the canonical fixtures (all 6 passing):**
 
 ```
 TAP version 14
@@ -56,6 +56,8 @@ ok 6 - tc1-neg-tampered-payload — negative: tampered payload rejected
 
 # All 6 tests passed
 ```
+
+With `--fixtures-url`, an incomplete custom fixture may contain entries that lack either `jcs_base64url` or `mldsa_sig_base64url`; these entries are omitted rather than executed. In the JSON report, `report.total` and `report.results` cover only executed vectors, while `report.skipped` counts the omitted fixture entries.
 
 ---
 
@@ -100,18 +102,9 @@ interface Verifier {
 
 ## CI integration
 
-> **Available once `@pqsafe/conformance` is published to npm (2026-05-05/06).**
-> Until then the `npm install` step below will fail — that is expected.
+### Add the workflow
 
-### Drop-in workflow (one curl command)
-
-```bash
-mkdir -p .github/workflows
-curl -sSL https://raw.githubusercontent.com/PQSafe/pqsafe/main/packages/conformance/.github/workflow-templates/conformance.yml \
-  > .github/workflows/ap2-pq-conformance.yml
-```
-
-Then edit the single line with `--impl ./path/to/your/verifier.js` to point at your implementation.
+Copy the inline workflow below to `.github/workflows/ap2-pq-conformance.yml` in your repository, creating the directory if needed. Then edit the single line with `--impl ./path/to/your/verifier.js` to point at your implementation.
 
 ### What the workflow does
 
@@ -135,7 +128,7 @@ You can also link the static PQSafe conformance badge — a passing badge tells 
 [![AP2-PQ Conformant](https://pqsafe.xyz/badges/ap2-pq-conformant.svg)](https://pqsafe.xyz/spec/ap2-pq-v1/)
 ```
 
-### Inline workflow (if you prefer not to curl)
+### Inline workflow
 
 ```yaml
 # .github/workflows/ap2-pq-conformance.yml
@@ -159,7 +152,7 @@ jobs:
         with:
           node-version: '20'
       - name: Install @pqsafe/conformance
-        run: npm install --no-save @pqsafe/conformance
+        run: npm install --no-save @pqsafe/conformance @noble/post-quantum
       - name: Run conformance suite
         run: npx pqsafe-conformance --impl ./path/to/your/verifier.js
       - name: Generate JSON report
@@ -178,7 +171,7 @@ jobs:
             PASSED=$(jq -r '.passed' conformance-report.json)
             TOTAL=$(jq -r '.total' conformance-report.json)
             echo "**Vectors passed: ${PASSED}/${TOTAL}**" >> $GITHUB_STEP_SUMMARY
-            jq -r '.failed[] | "- ❌ \(.id) — \(.reason)"' conformance-report.json >> $GITHUB_STEP_SUMMARY 2>/dev/null || echo "✅ All vectors passed." >> $GITHUB_STEP_SUMMARY
+            jq -r '[.results[] | select(.passed == false)] as $failed | if ($failed | length) == 0 then "✅ All vectors passed." else $failed[] | "- ❌ \(.id) — \(.failureReason)" end' conformance-report.json >> $GITHUB_STEP_SUMMARY
           fi
 ```
 

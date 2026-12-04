@@ -5,7 +5,7 @@
 
 **Drop post-quantum signed payments into any LangChain agent in one line — FIPS 204 (ML-DSA-65) enforced.**
 
-Part of the [PQSafe AgentPay](https://github.com/PQSafe/pqsafe) ecosystem. Built on [`pqsafe-agent-pay`](https://pypi.org/project/pqsafe-agent-pay/).
+Part of the [PQSafe AgentPay](https://github.com/PQSafe/pqsafe) ecosystem. Uses the PQSafe REST API.
 
 ---
 
@@ -20,7 +20,7 @@ No long-lived API keys in your agent code. No credentials to rotate. The envelop
 ## Install
 
 ```bash
-pip install langchain-pqsafe
+pip install langchain-pqsafe langchain langchain-openai
 ```
 
 ---
@@ -30,10 +30,28 @@ pip install langchain-pqsafe
 ```python
 from langchain_pqsafe import PQSafePaymentTool
 from langchain.agents import create_react_agent
+from langchain_core.prompts import PromptTemplate
 from langchain_openai import ChatOpenAI
 
 llm = ChatOpenAI(model="gpt-4o")
-agent = create_react_agent(llm, tools=[PQSafePaymentTool()])
+tools = [PQSafePaymentTool()]
+prompt = PromptTemplate.from_template(
+    "Answer the following question as best you can. You have access to these tools:\n\n"
+    "{tools}\n\n"
+    "Use the following format:\n\n"
+    "Question: the input question you must answer\n"
+    "Thought: you should always think about what to do\n"
+    "Action: the action to take, should be one of [{tool_names}]\n"
+    "Action Input: the input to the action\n"
+    "Observation: the result of the action\n"
+    "... (this Thought/Action/Action Input/Observation can repeat N times)\n"
+    "Thought: I now know the final answer\n"
+    "Final Answer: the final answer to the original input question\n\n"
+    "Begin!\n\n"
+    "Question: {input}\n"
+    "Thought: {agent_scratchpad}"
+)
+agent = create_react_agent(llm, tools=tools, prompt=prompt)
 ```
 
 That's it. The agent can now call `pqsafe_pay` whenever it needs to make a payment authorized by a SpendEnvelope.
@@ -63,8 +81,22 @@ envelope_json = json.dumps(signed_envelope)
 # 3. Create the agent — the envelope is injected into the prompt context
 llm = ChatOpenAI(model="gpt-4o", temperature=0)
 prompt = PromptTemplate.from_template(
-    "You are a payment agent. Use pqsafe_pay to pay invoices.\n"
-    "Envelope: {envelope_json}\n\n{agent_scratchpad}"
+    "You are a payment agent. Use pqsafe_pay to pay invoices. "
+    "You have access to these tools:\n\n"
+    "{tools}\n\n"
+    "Use the following format:\n\n"
+    "Question: the input question you must answer\n"
+    "Thought: you should always think about what to do\n"
+    "Action: the action to take, should be one of [{tool_names}]\n"
+    "Action Input: the input to the action\n"
+    "Observation: the result of the action\n"
+    "... (this Thought/Action/Action Input/Observation can repeat N times)\n"
+    "Thought: I now know the final answer\n"
+    "Final Answer: the final answer to the original input question\n\n"
+    "Begin!\n\n"
+    "Envelope: {envelope_json}\n"
+    "Question: {input}\n"
+    "Thought: {agent_scratchpad}"
 )
 agent = create_react_agent(llm, tools=[payment_tool], prompt=prompt)
 executor = AgentExecutor(agent=agent, tools=[payment_tool], verbose=True)
@@ -116,7 +148,7 @@ Returns a string: `Payment successful. txId=<id> status=<status> rail=<rail>`
 
 ## Part of PQSafe AgentPay
 
-- **[`pqsafe-agent-pay`](https://pypi.org/project/pqsafe-agent-pay/)** — Python SDK (envelope creation, signing, verification) — this plugin's dependency
+- **[`pqsafe-agent-pay`](https://pypi.org/project/pqsafe-agent-pay/)** — Python SDK (envelope creation, signing, verification)
 - **[`crewai-pqsafe`](https://pypi.org/project/crewai-pqsafe/)** — same pattern for CrewAI agents
 - **[`@pqsafe/agent-pay`](https://www.npmjs.com/package/@pqsafe/agent-pay)** — core TypeScript SDK
 - **[`@pqsafe/mastra`](https://www.npmjs.com/package/@pqsafe/mastra)** — Mastra workflow integration

@@ -167,4 +167,59 @@ describe('RFC 8785 JCS canonicalization', () => {
     const valid = ml_dsa65.verify(sig, canonB, publicKey)
     expect(valid).toBe(true)
   })
+
+  it('TC-13: UTF-16 orders supplementary keys before BMP keys above the surrogate range', () => {
+    const obj: Record<string, string> = {}
+    obj['\uE000'] = 'bmp'
+    obj['\u{10000}'] = 'supplementary'
+    expect(cjs(obj)).toBe('{"\u{10000}":"supplementary","\uE000":"bmp"}')
+  })
+
+  it('TC-14: negative-zero-like strings are preserved while numeric -0 normalizes', () => {
+    const obj = { memo: '-0.0', values: ['-0', '-0.00'], n: -0 }
+    expect(cjs(obj)).toBe('{"memo":"-0.0","n":0,"values":["-0","-0.00"]}')
+  })
+
+  it('TC-15: both helpers reject top-level undefined, function, and symbol values', () => {
+    const invalidValues = [
+      ['undefined', undefined, 'cannot serialize undefined'],
+      ['function', () => undefined, 'value is not JSON-serializable (got symbol or function)'],
+      ['symbol', Symbol('canonicalization-test'), 'value is not JSON-serializable (got symbol or function)'],
+    ] as const
+
+    for (const [kind, value, message] of invalidValues) {
+      expect(() => cjs(value), `canonicalJsonString should reject top-level ${kind}`).toThrow(message)
+      expect(() => cjb(value), `canonicalJsonBytes should reject top-level ${kind}`).toThrow(message)
+    }
+  })
+
+  it('TC-16: both helpers reject circular references', () => {
+    const circular: Record<string, unknown> = { value: 1 }
+    circular.self = circular
+
+    expect(() => cjs(circular)).toThrow()
+    expect(() => cjb(circular)).toThrow()
+  })
+
+  it('TC-17: signing bytes order supplementary keys before BMP keys above the surrogate range', () => {
+    const obj: Record<string, string> = {}
+    obj[''] = 'bmp'
+    obj['\u{10000}'] = 'supplementary'
+    expect(cjb(obj)).toEqual(new TextEncoder().encode('{"\u{10000}":"supplementary","":"bmp"}'))
+  })
+
+  it('TC-18: ECMAScript fixed-notation and exponent thresholds are preserved', () => {
+    const cases = [
+      ['1e-6', '{"n":0.000001}'],
+      ['1e-7', '{"n":1e-7}'],
+      ['1e20', '{"n":100000000000000000000}'],
+      ['1e21', '{"n":1e+21}'],
+    ] as const
+
+    for (const [input, expected] of cases) {
+      const value = JSON.parse(`{"n":${input}}`)
+      expect(cjs(value)).toBe(expected)
+      expect(cjb(value)).toEqual(new TextEncoder().encode(expected))
+    }
+  })
 })

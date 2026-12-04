@@ -4,7 +4,7 @@ Plaid Transfer API gated by PQSafe SpendEnvelope verification — ACH agent paym
 
 ## Why this exists
 
-Plaid reaches bank accounts through its bank-link network via ACH — a distinct rail from Stripe's payment infrastructure. By integrating PQSafe's ML-DSA-65 signed SpendEnvelope authorization layer here, AI agents can execute ACH transfers over Plaid with post-quantum spend controls (amount caps, recipient allowlists, nonce-replay prevention, and audit logging) without any dependency on Stripe or other processors. This gives PQSafe a foothold in the Plaid segment of ACH agent payments where a competing payment-auth layer would need to build separate Plaid coverage to match.
+Plaid reaches bank accounts through its bank-link network via ACH — a distinct rail from Stripe's payment infrastructure. By integrating PQSafe's ML-DSA-65 signed SpendEnvelope authorization layer here, AI agents can execute ACH transfers over Plaid with post-quantum spend controls (amount caps, recipient allowlists, nonce-replay prevention, and audit logging) without any dependency on Stripe or other processors. For recipient allowlists, an empty list rejects transfers, but a non-empty list without a literal `authorizationId` match only logs a warning and proceeds; callers must provide recipient-resolution logic to enforce a match (see step 3 under `client.protectedTransfer`). This gives PQSafe a foothold in the Plaid segment of ACH agent payments where a competing payment-auth layer would need to build separate Plaid coverage to match.
 
 ## Install
 
@@ -29,7 +29,7 @@ const envelope = createEnvelope({
   agent: 'invoice-payment-agent-v1',
   maxAmount: 500,
   currency: 'USD',
-  allowedRecipients: ['acct_routing_number_or_identifier'],
+  allowedRecipients: ['plaid-auth-id-returned-by-authorization-create'],
   ttlSeconds: 3600,
 })
 const signedEnvelope = signEnvelope(envelope, myMlDsaSecretKey, myMlDsaPublicKey)
@@ -70,6 +70,8 @@ PLAID_SECRET=your-sandbox-secret
 PQSAFE_TEST_MODE=true   # skip real API calls during dev
 ```
 
+With `PQSAFE_TEST_MODE=true`, `protectedTransfer` is an offline smoke path. It parses the envelope JSON locally and still checks expiry, amount, and the allowlist, but skips API signature verification and nonce recording. The transfer response is stubbed and the audit URL is a mock; no ledger entry is written.
+
 **Note:** The Plaid API call inside `protectedTransfer` is currently **stubbed** with a mock response. Replace the stub in `src/transfer.ts` (see the `TODO(raymond)` comment) with the real Plaid Node SDK call once you have sandbox credentials.
 
 ## API
@@ -89,11 +91,11 @@ Returns `{ protectedTransfer, verifyPlaidWebhook }`.
 
 ### `client.protectedTransfer(input)`
 
-Runs the 6-step authorization sequence before calling Plaid `/transfer/create`:
+In non-test mode, runs the 6-step authorization sequence before calling Plaid `/transfer/create`:
 
 1. Verify SpendEnvelope ML-DSA-65 signature via `api.pqsafe.xyz/v1/mandates/verify`
 2. Assert `amount.value ≤ envelope.maxAmount`
-3. Check `authorizationId ∈ envelope.allowedRecipients` (best-effort; extend with your own recipient-resolution logic)
+3. Check `authorizationId ∈ envelope.allowedRecipients`: an empty allowlist throws, but a non-empty allowlist without a literal match only logs a warning and proceeds; add your own recipient-resolution logic to enforce a match
 4. Nonce-replay guard via `api.pqsafe.xyz/v1/nonces/record`
 5. Plaid `/transfer/create` (stubbed — wire real SDK)
 6. Audit log entry to `ledger.pqsafe.xyz/v1/entries`
@@ -116,7 +118,7 @@ Returns `{ valid, envelope_id?, webhook_type?, webhook_code? }`.
 | Forged transfer request | ML-DSA-65 envelope signature verified before any Plaid call; invalid sig throws immediately |
 | Replay attack (same envelope reused) | Nonce recorded at PQSafe `/nonces/record` before Plaid call; second use of same nonce is rejected |
 | Amount overage | `amount.value ≤ maxAmount` enforced server-side before Plaid API call |
-| Unauthorized recipient | `allowedRecipients` allowlist checked; empty list blocks all transfers |
+| Unauthorized recipient | Empty `allowedRecipients` blocks all transfers; a non-empty list without a literal `authorizationId` match only logs a warning and proceeds, so callers must enforce a match with their own recipient-resolution logic (see step 3 above) |
 | Envelope expiry bypass | `validUntil` field checked in both test and production paths |
 | Quantum adversary forging signatures | ML-DSA-65 (NIST FIPS 204) — NIST Level 3 quantum-resistant; 3309-byte signatures |
 | Plaid webhook spoofing | Plaid RS256 JWT header verification (stub provided; wire `jose` for production) |
