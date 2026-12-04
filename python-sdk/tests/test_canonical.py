@@ -316,3 +316,11 @@ def test_tc12_sign_canonical_bytes_verify_reordered():
         "Signature over canonical bytes of normal order must verify "
         "against reordered canonical bytes"
     )
+
+
+def test_negative_zero_normalization_preserves_literal_text_and_fraction_signs():
+    value = {"-0.0": ['invoice "-0.0"', "-0", -0.0, -0.125, -0.001]}
+    expected = b'{"-0.0":["invoice \\"-0.0\\"","-0",0,-0.125,-0.001]}'
+    assert canonical_json_bytes(value) == expected
+    assert canonical_json_string(value) == expected.decode("utf-8")
+    assert math.copysign(1, value["-0.0"][2]) == -1
