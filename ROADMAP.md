@@ -1,6 +1,6 @@
 # PQSafe contributor roadmap
 
-December 2026 through November 2027. We want an independent payment platform to be able to verify a buyer’s spending approval, explain a rejection, and keep evidence another implementation can check. The milestones below are proposals. We’ll update them as contributors publish results and receivers try integrations.
+December 2026 through November 2027. Our goal is for more people to use PQSafe in their own projects and contribute improvements. We want an independent payment platform to be able to verify a buyer’s spending approval, explain a rejection, and keep evidence another implementation can check. The milestones below are proposals. We’ll update them as contributors publish results and receivers try integrations.
 
 ## Where to start
 
@@ -8,6 +8,10 @@ December 2026 through November 2027. We want an independent payment platform to 
 - **Independent implementations.** Run a published fixture with your implementation. Share the fixture revision, software version, command, expected result and observed result. Identify which profile you used. The [shared AP2 fixture](https://github.com/chopmob-cloud/ap2-pq-conformance/pull/1) and [AP2 discussion](https://github.com/google-agentic-commerce/AP2/issues/250) document earlier comparisons.
 - **Payment integrations.** Bring a receiver-side use case, the decision the receiver needs to make, and a way to test it with synthetic data. The [Nano settlement proposal](https://github.com/PQSafe/pqsafe/issues/8) is one example.
 - **Security reporting.** Use the [private report form](https://github.com/PQSafe/pqsafe/security/advisories/new) for sensitive findings.
+
+## How we measure adoption
+
+An independent run report can be a public issue or a link to a downstream project. Include the revision, command and observed result so someone else can repeat it. We track projects that complete a first run and projects that return for another. For community participation, we track first accepted contributions, returning contributors and time to a useful maintainer response. Maintainer-generated commits count toward maintenance activity.
 
 ## Milestones
 
