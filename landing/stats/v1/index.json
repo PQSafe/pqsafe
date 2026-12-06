@@ -1,31 +1,31 @@
 {
-  "updated": "2026-12-05T06:11:50.790Z",
+  "updated": "2026-12-06T05:57:35.664Z",
   "npm": {
     "@pqsafe/openclaw": {
-      "last_day": 2,
-      "last_week": 10,
+      "last_day": 0,
+      "last_week": 8,
       "last_month": 24,
       "published": true,
       "version": "0.1.0"
     },
     "@pqsafe/mcp-server": {
-      "last_day": 2,
-      "last_week": 9,
+      "last_day": 0,
+      "last_week": 7,
       "last_month": 28,
       "published": true,
       "version": "0.1.0"
     },
     "@pqsafe/agent-pay": {
-      "last_day": 6,
+      "last_day": 4,
       "last_week": 25,
-      "last_month": 57,
+      "last_month": 61,
       "published": true,
       "version": "0.1.1"
     },
     "@pqsafe/mastra": {
-      "last_day": 5,
-      "last_week": 17,
-      "last_month": 48,
+      "last_day": 3,
+      "last_week": 18,
+      "last_month": 51,
       "published": true,
       "version": "0.1.1"
     },
@@ -45,8 +45,8 @@
     },
     "@pqsafe/conformance": {
       "last_day": 3,
-      "last_week": 16,
-      "last_month": 46,
+      "last_week": 17,
+      "last_month": 49,
       "published": true,
       "version": "0.1.0"
     },
@@ -60,21 +60,21 @@
   },
   "pypi": {
     "langchain-pqsafe": {
-      "last_day": 2,
+      "last_day": 4,
       "last_week": 17,
-      "last_month": 116,
+      "last_month": 119,
       "published": true
     },
     "crewai-pqsafe": {
       "last_day": 2,
-      "last_week": 12,
-      "last_month": 43,
+      "last_week": 11,
+      "last_month": 38,
       "published": true
     },
     "pqsafe-agent-pay": {
-      "last_day": 0,
-      "last_week": 15,
-      "last_month": 64,
+      "last_day": 1,
+      "last_week": 14,
+      "last_month": 65,
       "published": true
     }
   },
@@ -85,14 +85,14 @@
     "url": "https://github.com/PQSafe/pqsafe"
   },
   "totals": {
-    "npm_total_last_month": 203,
-    "npm_total_last_week": 77,
-    "npm_total_last_day": 18,
-    "pypi_total_last_month": 223,
-    "pypi_total_last_week": 44,
-    "pypi_total_last_day": 4,
-    "combined_last_month": 426,
-    "combined_last_week": 121,
-    "combined_last_day": 22
+    "npm_total_last_month": 213,
+    "npm_total_last_week": 75,
+    "npm_total_last_day": 10,
+    "pypi_total_last_month": 222,
+    "pypi_total_last_week": 42,
+    "pypi_total_last_day": 7,
+    "combined_last_month": 435,
+    "combined_last_week": 117,
+    "combined_last_day": 17
   }
 }
