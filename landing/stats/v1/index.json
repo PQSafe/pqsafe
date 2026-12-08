@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07T06:25:55.627Z",
+  "updated": "2026-12-08T09:56:46.344Z",
   "npm": {
     "@pqsafe/openclaw": {
       "last_day": 1,
@@ -60,21 +60,21 @@
   },
   "pypi": {
     "langchain-pqsafe": {
-      "last_day": 8,
-      "last_week": 23,
-      "last_month": 117,
+      "last_day": 4,
+      "last_week": 27,
+      "last_month": 107,
       "published": true
     },
     "crewai-pqsafe": {
       "last_day": 3,
-      "last_week": 14,
-      "last_month": 37,
+      "last_week": 17,
+      "last_month": 39,
       "published": true
     },
     "pqsafe-agent-pay": {
-      "last_day": 3,
+      "last_day": 1,
       "last_week": 13,
-      "last_month": 68,
+      "last_month": 69,
       "published": true
     }
   },
@@ -88,11 +88,11 @@
     "npm_total_last_month": 226,
     "npm_total_last_week": 90,
     "npm_total_last_day": 15,
-    "pypi_total_last_month": 222,
-    "pypi_total_last_week": 50,
-    "pypi_total_last_day": 14,
-    "combined_last_month": 448,
-    "combined_last_week": 140,
-    "combined_last_day": 29
+    "pypi_total_last_month": 215,
+    "pypi_total_last_week": 57,
+    "pypi_total_last_day": 8,
+    "combined_last_month": 441,
+    "combined_last_week": 147,
+    "combined_last_day": 23
   }
 }
