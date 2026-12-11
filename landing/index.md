@@ -34,50 +34,13 @@ Your agent is mid-task and needs Perplexity Pro. It presents its **SpendEnvelope
 
 **Live demo:** [demo.pqsafe.xyz](https://demo.pqsafe.xyz)
 
-**Public ledger (beta):** [ledger.pqsafe.xyz](https://ledger.pqsafe.xyz) — pilot launches Jun 2026
+**Sample ledger:** [ledger.pqsafe.xyz](https://ledger.pqsafe.xyz) — three sample entries totaling USD 597
 
 ---
 
 ## How it works
 
-### Step 1 — Install the SDK
-
-```bash
-npm install @pqsafe/agent-pay
-# or
-pip install pqsafe-agent-pay
-```
-
-### Step 2 — Issue a SpendEnvelope
-
-```js
-import { createEnvelope, signEnvelope } from '@pqsafe/agent-pay'
-
-const envelope = createEnvelope({
-  agent: 'research-agent-v1',
-  maxAmount: 50,
-  currency: 'USD',
-  allowedRecipients: ['perplexity.ai'],
-  ttlSeconds: 3600,
-  rail: 'airwallex',
-})
-const signed = signEnvelope(envelope, secretKey, publicKey)
-```
-
-### Step 3 — Authorize and pay
-
-```js
-import { executeAgentPayment } from '@pqsafe/agent-pay'
-
-const result = await executeAgentPayment(signed, {
-  recipient: 'perplexity.ai',
-  amount: 20,
-  memo: 'Perplexity Pro — research task',
-})
-console.log(result.txId)  // real Airwallex sandbox UUID
-```
-
----
+The [SDK quickstart](/quickstart/) shows how to install the published TypeScript or Python SDK, sign a USD 100 spending limit, verify it and test an altered limit locally.
 
 ## Payment rails
 
@@ -198,7 +161,7 @@ Every payment can be anchored on-chain by committing the SpendEnvelope hash to t
 
 ## Legal
 
-Status: technical preview. Cryptography is FIPS 204 compliant (ML-DSA-65). SDK + rails are sandbox-validated; first SaaS receiver pilot launches June 2026. Not yet for production payments at scale.
+Status: technical preview. Cryptography is FIPS 204 compliant (ML-DSA-65). SDK + rails are sandbox-validated; receiver pilot scope and timing are agreed individually. Not yet for production payments at scale.
 
 Contact: [raymond@pqsafe.xyz](mailto:raymond@pqsafe.xyz)
 

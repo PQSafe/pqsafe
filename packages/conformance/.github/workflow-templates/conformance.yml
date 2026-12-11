@@ -15,8 +15,7 @@
 #   }
 #
 # The harness runs 6 canonical test vectors from pqsafe.xyz/spec/ap2-pq-test-vectors-v1.json,
-# including the critical negative vector that guards against the pqcrypto 0.4.0 silent-accept
-# exposure. Exit code 0 = all pass; 1 = one or more failed; 2 = fatal error.
+# including a fixture that checks rejection of altered payloads. Exit code 0 = all pass; 1 = one or more failed; 2 = fatal error.
 #
 # Requirements: @pqsafe/conformance must be published to npm (available 2026-05-05/06).
 # Spec reference: https://pqsafe.xyz/spec/ap2-pq-v1/

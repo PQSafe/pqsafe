@@ -1029,23 +1029,8 @@ pubkey_hex    = hex(publicKey) // 3,904 lowercase hex chars</code></pre></div>
 
     <h3>8.2 Negative Test Case (TC-N1)</h3>
     <div class="vec-card">
-      <p class="vec-card-title">TC-N1 — Modified signature byte <span class="vec-card-fail">MUST REJECT</span></p>
-      <p>
-        A valid envelope with one byte of <code>signature.value</code> flipped (XOR 0x01 at byte index 100).
-        A conformant implementation <span class="rfc-kw">must</span> return <code>false</code> from
-        <code>ml_dsa65.verify()</code>. This vector exposes a <strong>critical defect</strong> in
-        <code>pqcrypto</code> v0.4.0, which silently returned <code>true</code> for structurally invalid
-        ML-DSA-65 signatures due to incomplete polynomial coefficient validation.
-        Implementations using <code>pqcrypto</code> <span class="rfc-kw">must</span> upgrade to v0.4.1+
-        before claiming AP2-PQ conformance.
-      </p>
-    </div>
-
-    <div class="notice">
-      <strong>TC-N1 CVE context:</strong> The <code>pqcrypto</code> 0.4.0 silent-accept bug was discovered
-      during development of this test suite. The bug causes certain structurally malformed ML-DSA-65
-      signatures to pass verification. Any implementation that passes TC-N1 is vulnerable to signature
-      forgery attacks. See the test vector file for the exact tampered signature bytes.
+      <p class="vec-card-title">TC-N1 — Altered payload <span class="vec-card-fail">MUST REJECT</span></p>
+      <p>The fixture changes one byte in the canonical mandate and retains its original signatures. Verify the supplied canonical bytes and check that both signatures fail.</p>
     </div>
   </section>
 

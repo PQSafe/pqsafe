@@ -163,11 +163,7 @@ async function runOne(
     if (tc.expectValid) {
       failureReason = `Expected valid=true but got valid=false${actual.reason ? ` (${actual.reason})` : ''}`
     } else {
-      // Negative test: verifier accepted a tampered payload — this is the
-      // pqcrypto 0.4.0 silent-accept exposure the AP2-PQ spec guards against.
-      failureReason =
-        `Negative test FAILED: verifier accepted a tampered payload (silent-accept bug). ` +
-        `See AP2-PQ spec § negative-vector and pqcrypto 0.4.0 advisory.`
+      failureReason = 'Negative test failed: verifier accepted a tampered payload.'
     }
   }
 
@@ -187,9 +183,6 @@ async function runOne(
  */
 /**
  * Count skipped vectors: those without both jcs_base64url AND mldsa_sig_base64url.
- * Note: mldsa_neg_skip_reason is an informational note about a known-buggy library
- * (pqcrypto 0.4.0) — we do NOT skip based on it; conformant implementations must
- * still reject the tampered payload.
  */
 function countSkipped(fixtures: TestVectorFile): number {
   return fixtures.vectors.filter(

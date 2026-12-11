@@ -13,7 +13,7 @@
  *
  * Test vectors: https://pqsafe.xyz/spec/ap2-pq-test-vectors-v1.json
  *   6 vectors: 5 positive (tc1–tc5) + 1 negative (tampered-payload,
- *   guards against the pqcrypto 0.4.0 silent-accept exposure)
+ *   checks rejection of altered payloads)
  */
 
 export { runConformance, loadFixtures, prepareTestCases, CANONICAL_FIXTURES_URL } from './runner.js'

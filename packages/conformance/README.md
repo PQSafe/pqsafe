@@ -1,6 +1,6 @@
 # @pqsafe/conformance
 
-Standalone conformance test harness for the **AP2-PQ profile** — the dual-signature payment mandate standard that pairs ECDSA-P256 with ML-DSA-65 (NIST FIPS 204 Level 3, 3,309-byte signature). Any rail integrator (Stripe, Airwallex, Plaid, or anyone claiming AP2-PQ compatibility) can run this harness to certify their ML-DSA-65 implementation against the six canonical PQSafe test vectors, including the critical negative vector that guards against the `pqcrypto 0.4.0` silent-accept exposure.
+Standalone conformance test harness for the **AP2-PQ profile** — the dual-signature payment mandate standard that pairs ECDSA-P256 with ML-DSA-65 (NIST FIPS 204 Level 3, 3,309-byte signature). Any rail integrator (Stripe, Airwallex, Plaid, or anyone claiming AP2-PQ compatibility) can run this harness to certify their ML-DSA-65 implementation against the six canonical PQSafe test vectors, including an altered-payload rejection case.
 
 ---
 
@@ -195,7 +195,7 @@ Six vectors are published at `https://pqsafe.xyz/spec/ap2-pq-test-vectors-v1.jso
 | `tc3-numeric-types` | positive | Numeric field handling |
 | `tc4-unicode` | positive | Unicode field values |
 | `tc5-large-payload` | positive | Large mandate payload |
-| `tc1-neg-tampered-payload` | **negative** | Tampered payload must be **rejected** — guards against the `pqcrypto 0.4.0` silent-accept exposure |
+| `tc1-neg-tampered-payload` | **negative** | Tampered payload must be **rejected** |
 
 The negative vector is the most important: any implementation that accepts it has a critical security flaw.
 

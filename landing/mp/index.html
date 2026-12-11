@@ -110,8 +110,8 @@
         <p class="mt-1 text-sm text-slate-600">6 组 AP2-PQ 一致性测试向量（5 正向 + 1 负向 TC1）。负向量要求篡改必须被拒绝。开源 Apache-2.0。</p>
       </div>
       <div class="p-5 bg-white border border-slate-200 rounded-xl">
-        <div class="text-2xl font-semibold">🐛 上游缺陷</div>
-        <p class="mt-1 text-sm text-slate-600">我们的负向量 TC1 复现了上游 <span class="mono">pqcrypto 0.4.0</span> 的一个验证异常：特定被篡改的 ML-DSA-65 消息未按预期被拒绝。已公开记录复现步骤与修复建议。</p>
+        <div class="text-2xl font-semibold">独立验证</div>
+        <p class="mt-1 text-sm text-slate-600">另一组开发者在同一份 501 字节的 AP2 支付授权上验证了 PQSafe 的 ML-DSA-65 签名。<a href="https://github.com/google-agentic-commerce/AP2/issues/250#issuecomment-4540086804" class="underline">查看验证记录</a>。</p>
       </div>
     </div>
     <p class="mt-4 text-sm text-slate-500">标准与证据（可点击核验）：

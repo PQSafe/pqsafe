@@ -72,7 +72,7 @@ cd worker && npm install && wrangler deploy
 
 ### 5. Update the frontend
 
-In `public/index.html`, set `API_BASE` to your deployed worker URL:
+The public page defaults to three labeled sample entries. To show API records, set `API_BASE` in `public/index.html` to your deployed worker URL:
 
 ```js
 const API_BASE = 'https://pqsafe-ledger.YOUR_SUBDOMAIN.workers.dev'

@@ -586,17 +586,15 @@
         </a>
       </div>
 
-      <!-- ── Bug-find callout (pqcrypto 0.4.0) ── -->
+      <!-- ── Independent AP2 verification ── -->
       <div class="fade-in-up delay-200 mt-5 max-w-2xl mx-auto px-4 py-3 rounded-lg border border-amber-500/30 bg-amber-500/5 text-left flex gap-3">
-        <svg class="flex-shrink-0 mt-0.5" width="16" height="16" fill="none" stroke="#f59e0b" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         <p class="text-xs text-amber-300/90 leading-relaxed">
-          <strong class="text-amber-300">Found in upstream:</strong> our negative test vector TC1 exposed a real defect in <code class="text-amber-200 bg-black/30 px-1 rounded">pqcrypto</code> 0.4.0 — the library accepted a tampered ML-DSA-65 message as valid. We documented the bug in <code class="text-amber-200 bg-black/30 px-1 rounded">verify_negative.py</code>, published the fix recommendation (use <code class="text-amber-200 bg-black/30 px-1 rounded">noble-post-quantum</code> for authoritative ML-DSA rejection), and shipped both repositories open-source. No other agent-payment vendor has surfaced an upstream library bug via published test vectors.
-        </p>
+          <strong class="text-amber-300">Independent verification.</strong> A second implementation verified PQSafe’s ML-DSA-65 signature over the same 501-byte AP2 payment mandate. <a class="underline" href="https://github.com/google-agentic-commerce/AP2/issues/250#issuecomment-4540086804">Read the verification result</a>.</p>
       </div>
 
       <p class="mt-8 text-lg sm:text-xl text-gray-400 max-w-2xl mx-auto leading-relaxed fade-in-up delay-200">
         Your agent is mid-task and needs Perplexity Pro. It signs a <strong class="text-emerald-400">SpendEnvelope</strong> — a cryptographically signed mandate with a cap, payee scope, and expiry —
-        and <strong class="text-cyan-400">PQSafe verifies the authorization</strong> before any licensed rail moves the money. No human logs in; nothing spends without a valid, revocable, auditable mandate.
+        and <strong class="text-cyan-400">PQSafe verifies the authorization</strong> before any licensed rail moves the money. A receiver can use the signed policy to check the amount, payee and expiry.
         Every authorization is signed with <strong class="text-emerald-400">ML-DSA-65</strong> (NIST FIPS 204) — quantum-safe from day one, ready for the post-quantum mandate every regulated institution eventually faces.
       </p>
 
@@ -621,7 +619,7 @@
             <path d="M3 9h18M3 15h18M9 3v18"/>
           </svg>
           View Ledger
-          <span class="text-xs px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 font-medium">Beta · pilot launches Jun 2026</span>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 font-medium">Sample data</span>
         </a>
       </div>
 
@@ -634,7 +632,7 @@
         <span class="badge badge-orange">ML-DSA-65 · NIST FIPS 204</span>
         <a href="/handbook" class="badge badge-emerald" style="text-decoration:none;">Agent Payments Handbook</a>
         <a href="https://demo.pqsafe.xyz" target="_blank" rel="noopener" class="badge badge-cyan" style="text-decoration:none;">Live Demo</a>
-        <a href="https://ledger.pqsafe.xyz" target="_blank" rel="noopener" class="badge badge-blue" style="text-decoration:none;">Public Ledger <span class="ml-1 text-xs px-1.5 py-0.5 rounded-full bg-slate-700 text-slate-300 font-medium">Beta · pilot launches Jun 2026</span></a>
+        <a href="https://ledger.pqsafe.xyz" target="_blank" rel="noopener" class="badge badge-blue" style="text-decoration:none;">Public Ledger <span class="ml-1 text-xs px-1.5 py-0.5 rounded-full bg-slate-700 text-slate-300 font-medium">Sample data</span></a>
       </div>
 
       <!-- Scroll indicator -->
@@ -673,16 +671,16 @@
     <div class="max-w-5xl mx-auto px-6">
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
         <div class="flex flex-col items-center gap-1">
-          <span class="text-2xl font-black gradient-text">4 Rails</span>
-          <span class="text-sm text-gray-400 font-medium">Airwallex · Wise · Stripe · USDC-Base</span>
+          <span class="text-2xl font-black gradient-text">Rail integrations</span>
+          <span class="text-sm text-gray-400 font-medium">Airwallex and Wise sandbox · <a class="underline" href="/handbook/#rails">See rail availability</a></span>
         </div>
         <div class="flex flex-col items-center gap-1 sm:border-l sm:border-r border-gray-800">
-          <span class="text-2xl font-black gradient-text">FIPS 203 &amp; 204</span>
-          <span class="text-sm text-gray-400 font-medium">NIST-Standardized PQ Signatures</span>
+          <span class="text-2xl font-black gradient-text">FIPS 204</span>
+          <span class="text-sm text-gray-400 font-medium">ML-DSA-65 signatures</span>
         </div>
         <div class="flex flex-col items-center gap-1">
           <span class="text-2xl font-black gradient-text">Live Today</span>
-          <span class="text-sm text-gray-400 font-medium">Packages · Demo · On-chain Registry</span>
+          <span class="text-sm text-gray-400 font-medium">Packages · Sandbox demo · Testnet registry</span>
         </div>
       </div>
     </div>
@@ -692,7 +690,7 @@
   <section id="live" class="py-12 max-w-5xl mx-auto px-6 fade-in-up">
     <div class="text-center mb-8">
       <h2 class="text-2xl sm:text-3xl font-bold text-white">What's live right now</h2>
-      <p class="text-sm text-gray-400 mt-2">Click any link to verify. Last updated 2026-05-05.</p>
+      <p class="text-sm text-gray-400 mt-2">Click any link to verify. See the package releases, testnet registry and Worker health below.</p>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       <a href="https://www.npmjs.com/package/@pqsafe/agent-pay" target="_blank" rel="noopener" class="block p-4 rounded-lg border border-gray-800 hover:border-emerald-500 transition bg-black/30">
@@ -750,15 +748,15 @@
         <div class="text-white font-semibold">Claude Code Plugin</div>
         <div class="text-xs text-gray-400 mt-1">/pqsafe-create, /pqsafe-verify, /pqsafe-revoke — plus payment-reviewer sub-agent</div>
       </a>
-      <a href="https://api.pqsafe.xyz/healthz" target="_blank" rel="noopener" class="block p-4 rounded-lg border border-gray-800 hover:border-cyan-500 transition bg-black/30">
-        <div class="text-xs text-cyan-400 font-mono mb-1">API · api.pqsafe.xyz · LIVE</div>
+      <a href="https://pqsafe-api-production.raymond-thu87.workers.dev/healthz" target="_blank" rel="noopener" class="block p-4 rounded-lg border border-gray-800 hover:border-cyan-500 transition bg-black/30">
+        <div class="text-xs text-cyan-400 font-mono mb-1">API · Worker health</div>
         <div class="text-white font-semibold">Verifier API Worker</div>
-        <div class="text-xs text-gray-400 mt-1">/healthz · /v1/mandates/verify · /v1/revoke · /v1/audit/:id — custom domain pending NS migration</div>
+        <div class="text-xs text-gray-400 mt-1">Read the current Worker version and health status as JSON.</div>
       </a>
       <a href="https://pqsafe.xyz/spec/ap2-pq-test-vectors-v1.json" target="_blank" rel="noopener" class="block p-4 rounded-lg border border-gray-800 hover:border-emerald-500 transition bg-black/30">
         <div class="text-xs text-emerald-400 font-mono mb-1">Spec · Test Vectors</div>
         <div class="text-white font-semibold">AP2-PQ Test Vectors v1</div>
-        <div class="text-xs text-gray-400 mt-1">6 vectors (5 positive + 1 negative TC1 exposing pqcrypto 0.4.0 defect)</div>
+        <div class="text-xs text-gray-400 mt-1">Signed fixtures and expected verification results, including altered data.</div>
       </a>
       <a href="https://demo.pqsafe.xyz" target="_blank" rel="noopener" class="block p-4 rounded-lg border border-gray-800 hover:border-emerald-500 transition bg-black/30">
         <div class="text-xs text-emerald-400 font-mono mb-1">Live Demo</div>
@@ -773,7 +771,7 @@
       <div class="block p-4 rounded-lg border border-gray-800 bg-black/30">
         <div class="text-xs text-blue-400 font-mono mb-1">Ledger</div>
         <div class="text-white font-semibold">ledger.pqsafe.xyz</div>
-        <div class="bg-amber-500/10 border-l-4 border-amber-400 text-amber-300 px-3 py-2 text-sm mt-2">Beta — pilot launches Jun 2026. No live transaction data shown.</div>
+        <div class="bg-amber-500/10 border-l-4 border-amber-400 text-amber-300 px-3 py-2 text-sm mt-2">Sample ledger: three entries totaling USD 597.</div>
       </div>
     </div>
   </section>
@@ -785,7 +783,7 @@
     <div class="text-center mb-16 fade-in-up">
       <div class="section-label">How It Works</div>
       <h2 class="text-3xl sm:text-4xl font-bold text-white">Up and running in minutes</h2>
-      <p class="mt-4 text-gray-400 max-w-xl mx-auto">Three lines of code to give your agent a signed, capped, multi-rail SpendEnvelope.</p>
+      <p class="mt-4 text-gray-400 max-w-xl mx-auto">Create a signed policy and check it before a payment request.</p>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -829,8 +827,7 @@
             </div>
           </div>
           <p class="text-gray-400 text-sm leading-relaxed">
-            <code class="text-emerald-400 bg-black/40 px-1.5 py-0.5 rounded text-xs">createEnvelope({ maxAmount, currency, allowedRecipients })</code>
-            returns a budget signed with <strong class="text-emerald-400">ML-DSA-65</strong> (NIST FIPS 204). Amount cap, payee allowlist, and TTL enforced cryptographically — your agent cannot exceed any of them.
+            <code class="text-emerald-400 bg-black/40 px-1.5 py-0.5 rounded text-xs">createEnvelope</code> builds a policy with an issuer, agent, payee list, expiry and per-request ceiling. Sign it with <code>signEnvelope</code> before verification.
           </p>
           <div class="mt-5">
             <div class="w-full h-1 rounded-full bg-gray-800 overflow-hidden">
@@ -856,8 +853,7 @@
             </div>
           </div>
           <p class="text-gray-400 text-sm leading-relaxed">
-            <code class="text-cyan-400 bg-black/40 px-1.5 py-0.5 rounded text-xs">executeAgentPayment(signed, { recipient, amount })</code>
-            hands the verified mandate to a licensed payment rail (<strong class="text-cyan-400">Airwallex, Wise, Stripe, or USDC-Base</strong>), records the transfer reference the rail returns, and writes a signed receipt your auditor can verify seven years from now. PQSafe authorizes and audits; the licensed rail moves the money.
+            <code class="text-cyan-400 bg-black/40 px-1.5 py-0.5 rounded text-xs">executeAgentPayment</code> checks the signed policy before invoking the configured rail. The <a href="/handbook/#rails" class="underline">rail table</a> lists sandbox and mock support.
           </p>
           <div class="mt-5">
             <div class="w-full h-1 rounded-full bg-gray-800 overflow-hidden">
@@ -1095,8 +1091,8 @@
   <section id="sdk" class="py-24 max-w-5xl mx-auto px-6">
     <div class="text-center mb-16 fade-in-up">
       <div class="section-label">SDKs</div>
-      <h2 class="text-3xl sm:text-4xl font-bold text-white">Two lines to your first agent payment</h2>
-      <p class="mt-4 text-gray-400 max-w-xl mx-auto">Native SDKs for Python and TypeScript. Same API, same envelope model, same post-quantum guarantees.</p>
+      <h2 class="text-3xl sm:text-4xl font-bold text-white">Sign and verify your first spending limit</h2>
+      <p class="mt-4 text-gray-400 max-w-xl mx-auto">Run either example locally with a fresh signing key. <a class="text-emerald-400 underline" href="/quickstart/">Test an altered limit in the quickstart</a>.</p>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 fade-in-up delay-100">
@@ -1108,30 +1104,20 @@
           <div class="terminal-dot bg-yellow-500 opacity-80"></div>
           <div class="terminal-dot bg-green-500 opacity-80"></div>
           <span class="ml-3 text-xs text-gray-500">Python — pqsafe-agent-pay</span>
-          <a href="https://github.com/PQSafe/pqsafe" target="_blank" rel="noopener"
+          <a href="https://pypi.org/project/pqsafe-agent-pay/" target="_blank" rel="noopener"
              class="ml-auto text-xs text-emerald-400 hover:text-emerald-300 transition-colors">PyPI</a>
         </div>
         <div class="p-5 space-y-4 text-sm font-mono">
-          <div>
-            <div class="text-gray-600 text-xs mb-2"># Install (either works)</div>
-            <div class="bg-black/60 rounded-lg p-3 text-emerald-400">pip install pqsafe<span class="text-gray-600">  # short form</span></div>
-            <div class="bg-black/60 rounded-lg p-3 text-emerald-400 mt-1">pip install pqsafe-agent-pay<span class="text-gray-600">  # explicit</span></div>
-          </div>
-          <div>
-            <div class="text-gray-600 text-xs mb-2"># Quickstart</div>
-            <div class="bg-black/60 rounded-lg p-3 leading-relaxed">
-              <span class="text-violet-400">from</span> <span class="text-white">pqsafe</span> <span class="text-violet-400">import</span> <span class="text-cyan-400">AgentPay</span><br>
-              <br>
-              <span class="text-gray-500"># Issue a signed spend envelope</span><br>
-              <span class="text-white">pay</span> <span class="text-gray-400">=</span> <span class="text-cyan-400">AgentPay</span><span class="text-gray-400">(</span><span class="text-yellow-400">api_key</span><span class="text-gray-400">=</span><span class="text-green-400">"..."</span><span class="text-gray-400">)</span><br>
-              <span class="text-white">env</span> <span class="text-gray-400">=</span> <span class="text-white">pay</span><span class="text-gray-400">.</span><span class="text-cyan-400">envelope</span><span class="text-gray-400">(</span><br>
-              &nbsp;&nbsp;<span class="text-yellow-400">amount</span><span class="text-gray-400">=</span><span class="text-green-400">"50.00"</span><span class="text-gray-400">,</span><br>
-              &nbsp;&nbsp;<span class="text-yellow-400">currency</span><span class="text-gray-400">=</span><span class="text-green-400">"USD"</span><span class="text-gray-400">,</span><br>
-              &nbsp;&nbsp;<span class="text-yellow-400">rail</span><span class="text-gray-400">=</span><span class="text-green-400">"airwallex"</span><br>
-              <span class="text-gray-400">)</span><br>
-              <span class="text-white">result</span> <span class="text-gray-400">=</span> <span class="text-white">pay</span><span class="text-gray-400">.</span><span class="text-cyan-400">authorize</span><span class="text-gray-400">(</span><span class="text-white">env</span><span class="text-gray-400">)</span>
-            </div>
-          </div>
+          <pre class="overflow-x-auto text-emerald-400">python -m pip install pqsafe-agent-pay==0.1.1</pre>
+          <pre class="overflow-x-auto"><code>from pqsafe import create_envelope, generate_keypair, sign_envelope, verify_envelope
+
+keys = generate_keypair()
+policy = create_envelope(
+    issuer=&quot;pq1&quot; + &quot;a&quot; * 40, agent=&quot;research-demo&quot;,
+    max_amount=100, currency=&quot;USD&quot;, allowed_recipients=[&quot;demo.example&quot;],
+)
+signed = sign_envelope(policy, keys)
+print(verify_envelope(signed, keys.public_key).max_amount)  # 100.0</code></pre>
         </div>
       </div>
 
@@ -1146,27 +1132,17 @@
              class="ml-auto text-xs text-emerald-400 hover:text-emerald-300 transition-colors">npm</a>
         </div>
         <div class="p-5 space-y-4 text-sm font-mono">
-          <div>
-            <div class="text-gray-600 text-xs mb-2"># Install</div>
-            <div class="bg-black/60 rounded-lg p-3 text-emerald-400">npm i @pqsafe/agent-pay</div>
-          </div>
-          <div>
-            <div class="text-gray-600 text-xs mb-2">// Quickstart</div>
-            <div class="bg-black/60 rounded-lg p-3 leading-relaxed">
-              <span class="text-violet-400">import</span> <span class="text-gray-400">{</span> <span class="text-cyan-400">createEnvelope</span><span class="text-gray-400">,</span> <span class="text-cyan-400">signEnvelope</span><span class="text-gray-400">,</span> <span class="text-cyan-400">executeAgentPayment</span> <span class="text-gray-400">}</span><br>
-              &nbsp;&nbsp;<span class="text-violet-400">from</span> <span class="text-green-400">'@pqsafe/agent-pay'</span><span class="text-gray-400">;</span><br>
-              <br>
-              <span class="text-gray-500">// Build + sign a spend envelope (ML-DSA-65)</span><br>
-              <span class="text-violet-400">const</span> <span class="text-white">envelope</span> <span class="text-gray-400">=</span> <span class="text-cyan-400">createEnvelope</span><span class="text-gray-400">({</span><br>
-              &nbsp;&nbsp;<span class="text-yellow-400">maxAmount</span><span class="text-gray-400">:</span> <span class="text-green-400">50</span><span class="text-gray-400">,</span> <span class="text-yellow-400">currency</span><span class="text-gray-400">:</span> <span class="text-green-400">'USD'</span><span class="text-gray-400">,</span><br>
-              &nbsp;&nbsp;<span class="text-yellow-400">allowedRecipients</span><span class="text-gray-400">:</span> <span class="text-green-400">['anthropic.com/billing']</span><br>
-              <span class="text-gray-400">});</span><br>
-              <span class="text-violet-400">const</span> <span class="text-white">signed</span> <span class="text-gray-400">=</span> <span class="text-cyan-400">signEnvelope</span><span class="text-gray-400">(</span><span class="text-white">envelope</span><span class="text-gray-400">,</span> <span class="text-white">privateKey</span><span class="text-gray-400">);</span><br>
-              <span class="text-gray-500">// Execute the payment</span><br>
-              <span class="text-violet-400">const</span> <span class="text-white">result</span> <span class="text-gray-400">=</span> <span class="text-violet-400">await</span> <span class="text-cyan-400">executeAgentPayment</span><span class="text-gray-400">(</span><span class="text-white">signed</span><span class="text-gray-400">,</span><br>
-              &nbsp;&nbsp;<span class="text-gray-400">{</span> <span class="text-yellow-400">recipient</span><span class="text-gray-400">:</span> <span class="text-green-400">'anthropic.com/billing'</span><span class="text-gray-400">,</span> <span class="text-yellow-400">amount</span><span class="text-gray-400">:</span> <span class="text-green-400">50</span> <span class="text-gray-400">});</span>
-            </div>
-          </div>
+          <pre class="overflow-x-auto text-emerald-400">npm install @pqsafe/agent-pay@0.1.1 @noble/post-quantum@0.6.0</pre>
+          <pre class="overflow-x-auto"><code>import { ml_dsa65 } from &#x27;@noble/post-quantum/ml-dsa.js&#x27;;
+import { createEnvelope, signEnvelope, verifyEnvelope } from &#x27;@pqsafe/agent-pay&#x27;;
+
+const { secretKey, publicKey } = ml_dsa65.keygen();
+const policy = createEnvelope({
+  issuer: &#x27;pq1&#x27; + &#x27;a&#x27;.repeat(40), agent: &#x27;research-demo&#x27;,
+  maxAmount: 100, currency: &#x27;USD&#x27;, allowedRecipients: [&#x27;demo.example&#x27;]
+});
+const signed = signEnvelope(policy, secretKey, publicKey);
+console.log(verifyEnvelope(signed, publicKey).maxAmount); // 100</code></pre>
         </div>
       </div>
 
@@ -1326,7 +1302,7 @@
           <div class="terminal-header">
             <span class="text-xs text-gray-500">Install</span>
           </div>
-          <div class="p-3 font-mono text-xs text-emerald-400">pip install langgraph-pqsafe</div>
+          <div class="p-3 font-mono text-xs text-emerald-400">See integration source below</div>
         </div>
         <a href="https://github.com/PQSafe/pqsafe/tree/main/plugins/langgraph-pqsafe" target="_blank" rel="noopener"
            class="flex items-center gap-2 text-sm text-emerald-400 hover:text-emerald-300 transition-colors">
@@ -1358,7 +1334,7 @@
           <div class="terminal-header">
             <span class="text-xs text-gray-500">Install</span>
           </div>
-          <div class="p-3 font-mono text-xs text-emerald-400">npm i @pqsafe/vercel-ai</div>
+          <div class="p-3 font-mono text-xs text-emerald-400">See integration source below</div>
         </div>
         <a href="https://github.com/PQSafe/pqsafe/tree/main/plugins/vercel-ai-pqsafe" target="_blank" rel="noopener"
            class="flex items-center gap-2 text-sm text-emerald-400 hover:text-emerald-300 transition-colors">
@@ -1390,7 +1366,7 @@
           <div class="terminal-header">
             <span class="text-xs text-gray-500">Install</span>
           </div>
-          <div class="p-3 font-mono text-xs text-emerald-400">pip install pydantic-ai-pqsafe</div>
+          <div class="p-3 font-mono text-xs text-emerald-400">See integration source below</div>
         </div>
         <a href="https://github.com/PQSafe/pqsafe/tree/main/plugins/pydantic-ai-pqsafe" target="_blank" rel="noopener"
            class="flex items-center gap-2 text-sm text-emerald-400 hover:text-emerald-300 transition-colors">
@@ -1424,7 +1400,7 @@
           <div class="terminal-header">
             <span class="text-xs text-gray-500">Install</span>
           </div>
-          <div class="p-3 font-mono text-xs text-emerald-400">pip install autogen-pqsafe</div>
+          <div class="p-3 font-mono text-xs text-emerald-400">See integration source below</div>
         </div>
         <a href="https://github.com/PQSafe/pqsafe/tree/main/plugins/autogen-pqsafe" target="_blank" rel="noopener"
            class="flex items-center gap-2 text-sm text-emerald-400 hover:text-emerald-300 transition-colors">
@@ -1456,7 +1432,7 @@
           <div class="terminal-header">
             <span class="text-xs text-gray-500">Install</span>
           </div>
-          <div class="p-3 font-mono text-xs text-emerald-400">pip install llamaindex-pqsafe</div>
+          <div class="p-3 font-mono text-xs text-emerald-400">See integration source below</div>
         </div>
         <a href="https://github.com/PQSafe/pqsafe/tree/main/plugins/llamaindex-pqsafe" target="_blank" rel="noopener"
            class="flex items-center gap-2 text-sm text-emerald-400 hover:text-emerald-300 transition-colors">
@@ -2006,7 +1982,7 @@
         <div>
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-900/20 border border-cyan-800/30 text-cyan-400 mb-4">
             <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            For SaaS receivers &mdash; 5&ndash;25 bps per agent transaction
+            For SaaS platforms receiving agent payments
           </div>
           <h3 class="text-xl font-bold text-white mb-3">Verify agent authorization before you charge</h3>
           <p class="text-gray-400 text-sm leading-relaxed mb-5">Drop-in receiver verification. Build a compliance evidence chain — signed envelope + replay-resistant nonce — that satisfies HKMA, MAS, or FCA audit requirements for seven years.</p>
@@ -2026,12 +2002,12 @@
           </li>
           <li class="flex items-start gap-3">
             <span class="text-cyan-400 mt-0.5 flex-shrink-0">&#x2713;</span>
-            <span class="text-gray-300">Revenue model: 5&ndash;25 bps on verified agent transactions, not a flat seat fee</span>
+            <span class="text-gray-300">Discuss the integration scope and pricing for your platform.</span>
           </li>
         </ul>
         <a href="mailto:raymond@pqsafe.xyz?subject=PQSafe%20receiver%20pilot" class="btn-secondary text-sm px-5 py-2.5 self-start" style="border-color: rgba(6,182,212,0.4);">
           <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-          Pilot launching June 2026 &mdash; request access
+          Discuss a receiver pilot
         </a>
       </div>
 
@@ -2290,7 +2266,7 @@
             <span class="badge badge-emerald text-xs">Apache-2.0</span>
             <span class="px-2 py-0.5 rounded text-xs bg-cyan-900/30 text-cyan-400 border border-cyan-800/40 font-semibold">Technical Preview</span>
           </div>
-          <p class="text-xs text-gray-600"><strong class="text-gray-500">Status: technical preview.</strong> Cryptography is FIPS 204 compliant (ML-DSA-65). SDK + rails are sandbox-validated; first SaaS receiver pilot launches June 2026. Not yet for production payments at scale.</p>
+          <p class="text-xs text-gray-600"><strong class="text-gray-500">Status: technical preview.</strong> Cryptography is FIPS 204 compliant (ML-DSA-65). SDK + rails are sandbox-validated; receiver pilots are scoped individually.</p>
         </div>
 
         <div class="flex items-center gap-4">
@@ -2336,7 +2312,7 @@
         <a href="https://github.com/paulmillr/noble-post-quantum" class="text-gray-600 hover:text-gray-400 transition-colors">@noble/post-quantum</a>.
         CRYSTALS-Dilithium and CRYSTALS-Kyber are NIST-standardized as FIPS 204 and FIPS 203 respectively.
         &nbsp;&middot;&nbsp;
-        <span class="text-gray-700">Last updated 2026-05-05</span>
+        <span class="text-gray-700">Updated 29 November 2026</span>
       </div>
     </div>
   </footer>
