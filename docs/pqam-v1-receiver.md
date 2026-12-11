@@ -81,3 +81,28 @@ JS
 ```
 
 The remaining 16 cases in the upstream contribution are outside this check. [AlgoVoi receiver](https://github.com/chopmob-cloud/ap2-pq-conformance/blob/aa84ab04e3a6b82815d7ad5dbdc335917f87ce54/algovoi-side/verify_v1.py) · [PQAM verifier](https://github.com/eltociear/pqam/blob/72f3750a2338a37c2b9faa5b48bf7a0b0868c189/interop/ap2-pq-conformance/ap2pqc-v1.mjs)
+
+## Can an updated pqam verifier still read an earlier receipt?
+
+The [December 3 maintainer report](https://github.com/google-agentic-commerce/AP2/issues/250#issuecomment-7384232573) records two fixes in pqam. A downstream receiver may also want to know whether valid receipts remain readable across that revision. We checked two positive controls with pqam’s native receipt API, `verifyBy`. The AP2 v1 mandate comparison above exercises a different format.
+
+| Receipt created or published on `72f3750` | `72f3750` | `8baf560` | SHA-256 of the serialized signed JSON passed to both verifiers |
+|---|---|---|---|
+| Upstream enforcer receipt (ML-DSA-87) | Accepted | Accepted | `6fb235b6e7b56d78e45f0721e007abb1f903272902d5b3b02f556cd6cfada995` |
+| Same receipt body signed with public test keys (Ed25519 + ML-DSA-65) | Accepted | Accepted | `179e11318c1b7be97bb7032e779f3df0c3261a2774b773b2464ab8bc5f54517d` |
+
+From the root of this PQSafe repository, run the following in Bash with Node 22 and npm. Setup downloads the two revisions and their locked runtime dependencies. The final command runs offline. It reads the published receipt from the older revision, signs the synthetic control once with that revision, and passes the same serialized receipt and public key set to both verifiers.
+
+```bash
+set -euo pipefail
+work=$(mktemp -d)
+git clone --quiet https://github.com/eltociear/pqam.git "$work/pqam"
+git -C "$work/pqam" worktree add --quiet --detach "$work/before" 72f3750a2338a37c2b9faa5b48bf7a0b0868c189
+git -C "$work/pqam" checkout --quiet --detach 8baf5608d26ced71918b4933d4ba62b56d9391ec
+for checkout in "$work/before" "$work/pqam"; do
+  (cd "$checkout" && npm ci --omit=dev --ignore-scripts --no-audit --no-fund)
+done
+node scripts/check-pqam-receipts.mjs "$work/before" "$work/pqam"
+```
+
+The hashes identify the signed JSON for these two controls. The separate 53-case [comparison discussed upstream](https://github.com/google-agentic-commerce/AP2/issues/250#issuecomment-7375258502) was outside this run.
