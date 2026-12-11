@@ -372,3 +372,230 @@ test('the offline receiver cannot silently substitute a mock for a signed rail',
     receiver.close()
   }
 })
+
+test('two authorized invoices retain separate receipts and reconciliation after reopen', (t) => {
+  const { dbPath } = sandbox(t)
+  const provider = new DeterministicMockProvider()
+  const first = approval({ nonce: nonce() })
+  const second = approval({ nonce: nonce() })
+  const firstTerms = termsFor(first, 'INV-RESTART-001')
+  const secondTerms = { ...termsFor(second, 'INV-RESTART-002'), amountMinor: 12_400 }
+
+  let receiver = new InvoiceReceiver(dbPath, receiverConfig(), { provider, now: () => NOW })
+  receiver.registerInvoice(JSON.parse(first.envelopeJson).nonce, firstTerms)
+  receiver.registerInvoice(JSON.parse(second.envelopeJson).nonce, secondTerms)
+  const firstReceipt = receiver.receive(first, firstTerms)
+  const secondReceipt = receiver.receive(second, secondTerms)
+  assert.notEqual(firstReceipt.receiptId, secondReceipt.receiptId)
+  assert.notEqual(firstReceipt.providerEvent.providerEventId, secondReceipt.providerEvent.providerEventId)
+  assert.notEqual(firstReceipt.providerEvent.paymentId, secondReceipt.providerEvent.paymentId)
+  assert.equal(provider.calls, 2)
+  receiver.close()
+
+  receiver = new InvoiceReceiver(dbPath, receiverConfig(), { provider, now: () => NOW + 30 })
+  try {
+    // Retry in the opposite order to exercise lookup by each invoice's own mandate.
+    assert.deepEqual(receiver.receive(second, secondTerms), secondReceipt)
+    assert.deepEqual(receiver.receive(first, firstTerms), firstReceipt)
+    assert.equal(provider.calls, 2, 'neither durable retry may invoke the provider again')
+
+    for (const [terms, receipt] of [
+      [firstTerms, firstReceipt],
+      [secondTerms, secondReceipt],
+    ] as const) {
+      assert.deepEqual(durableCounts(dbPath, terms.invoiceId), {
+        authorizations: 1,
+        events: 1,
+      })
+      const reconciliation = receiver.reconcileInvoice(terms.invoiceId)
+      assert.ok(reconciliation)
+      assert.equal(reconciliation.invoiceId, receipt.invoiceId)
+      assert.equal(reconciliation.authorizationNonce, receipt.authorization.nonce)
+      assert.equal(reconciliation.providerEventId, receipt.providerEvent.providerEventId)
+      assert.equal(reconciliation.paymentId, receipt.providerEvent.paymentId)
+      assert.equal(reconciliation.amountMinor, receipt.amountMinor)
+      assert.equal(reconciliation.settlementStatus, 'pending')
+    }
+  } finally {
+    receiver.close()
+  }
+})
+
+test('an approval is accepted when both validity boundaries equal the current timestamp', (t) => {
+  const { dbPath } = sandbox(t)
+  const provider = new DeterministicMockProvider()
+  const boundary = NOW
+  t.mock.method(Date, 'now', () => boundary * 1000)
+  const signed = approval({
+    nonce: nonce(),
+    validFrom: boundary,
+    validUntil: boundary,
+  })
+  const terms = termsFor(signed, 'INV-VALIDITY-BOUNDARY')
+  const receiver = new InvoiceReceiver(dbPath, receiverConfig(), {
+    provider,
+    now: () => boundary,
+  })
+  try {
+    receiver.registerInvoice(JSON.parse(signed.envelopeJson).nonce, terms)
+    const receipt = receiver.receive(signed, terms)
+    assert.equal(receipt.authorization.decision, 'authorized')
+    assert.equal(receipt.providerEvent.eventType, 'deposit.accepted')
+    assert.equal(receipt.providerEvent.status, 'accepted')
+    assert.deepEqual(receipt.settlement, { status: 'pending' })
+    assert.equal(provider.calls, 1)
+    assert.deepEqual(durableCounts(dbPath, terms.invoiceId), {
+      authorizations: 1,
+      events: 1,
+    })
+  } finally {
+    receiver.close()
+  }
+})
+
+test('an invoice exactly at a two-decimal cap is authorized and retries identically', (t) => {
+  const { dbPath } = sandbox(t)
+  const provider = new DeterministicMockProvider()
+  const signed = approval({ nonce: nonce(), cap: 49.99 })
+  const terms = { ...termsFor(signed, 'INV-CAP-BOUNDARY'), amountMinor: 4_999 }
+
+  let receiver = new InvoiceReceiver(dbPath, receiverConfig(), { provider, now: () => NOW })
+  receiver.registerInvoice(JSON.parse(signed.envelopeJson).nonce, terms)
+  const first = receiver.receive(signed, terms)
+  assert.equal(first.amountMinor, 4_999)
+  assert.equal(first.authorization.decision, 'authorized')
+  assert.equal(first.providerEvent.eventType, 'deposit.accepted')
+  assert.equal(first.providerEvent.status, 'accepted')
+  assert.deepEqual(first.settlement, { status: 'pending' })
+  assert.equal(provider.calls, 1)
+  assert.deepEqual(durableCounts(dbPath, terms.invoiceId), {
+    authorizations: 1,
+    events: 1,
+  })
+  receiver.close()
+
+  receiver = new InvoiceReceiver(dbPath, receiverConfig(), { provider, now: () => NOW + 30 })
+  try {
+    const retry = receiver.receive(signed, terms)
+    assert.deepEqual(retry, first)
+    assert.equal(canonicalJsonString(retry), canonicalJsonString(first))
+    assert.equal(provider.calls, 1, 'retry must not invoke the provider again')
+    assert.deepEqual(durableCounts(dbPath, terms.invoiceId), {
+      authorizations: 1,
+      events: 1,
+    })
+  } finally {
+    receiver.close()
+  }
+})
+
+test('a valid signed approval requires explicit invoice registration', (t) => {
+  const { dbPath } = sandbox(t)
+  const provider = new DeterministicMockProvider()
+  const signed = approval({ nonce: nonce() })
+  const terms = termsFor(signed, 'INV-UNREGISTERED')
+  const receiver = new InvoiceReceiver(dbPath, receiverConfig(), { provider, now: () => NOW })
+  try {
+    assertRejected('UNREGISTERED_NONCE', () => receiver.receive(signed, terms))
+    assert.equal(provider.calls, 0)
+    assert.deepEqual(durableCounts(dbPath, terms.invoiceId), {
+      authorizations: 0,
+      events: 0,
+    })
+    assert.equal(receiver.reconcileInvoice(terms.invoiceId), undefined)
+  } finally {
+    receiver.close()
+  }
+})
+
+test('equivalent key-reordered terms retry identically after reopening', (t) => {
+  const { dbPath } = sandbox(t)
+  const provider = new DeterministicMockProvider()
+  const signed = approval({ nonce: nonce() })
+  const nonceValue = JSON.parse(signed.envelopeJson).nonce as string
+  const terms = termsFor(signed, 'INV-KEY-ORDER')
+  const reorderedTerms: InvoiceTerms = {
+    expiresAt: terms.expiresAt,
+    amountMinor: terms.amountMinor,
+    currency: terms.currency,
+    beneficiary: terms.beneficiary,
+    invoiceId: terms.invoiceId,
+  }
+
+  let receiver = new InvoiceReceiver(dbPath, receiverConfig(), { provider, now: () => NOW })
+  receiver.registerInvoice(nonceValue, terms)
+  receiver.registerInvoice(nonceValue, reorderedTerms)
+  const first = receiver.receive(signed, reorderedTerms)
+  assert.equal(provider.calls, 1)
+  receiver.close()
+
+  receiver = new InvoiceReceiver(dbPath, receiverConfig(), { provider, now: () => NOW + 30 })
+  try {
+    const retry = receiver.receive(signed, reorderedTerms)
+    assert.deepEqual(retry, first)
+    assert.equal(canonicalJsonString(retry), canonicalJsonString(first))
+    assert.equal(provider.calls, 1, 'retry must not invoke the provider again')
+    assert.deepEqual(durableCounts(dbPath, terms.invoiceId), {
+      authorizations: 1,
+      events: 1,
+    })
+  } finally {
+    receiver.close()
+  }
+})
+
+test('registration survives reopening before authorization and an identical retry', (t) => {
+  const { dbPath } = sandbox(t)
+  const provider = new DeterministicMockProvider()
+  const signed = approval({ nonce: nonce() })
+  const nonceValue = JSON.parse(signed.envelopeJson).nonce as string
+  const terms = termsFor(signed, 'INV-REGISTERED-RESTART')
+
+  let receiver = new InvoiceReceiver(dbPath, receiverConfig(), { provider, now: () => NOW })
+  receiver.registerInvoice(nonceValue, terms)
+  assert.equal(provider.calls, 0)
+  assert.deepEqual(durableCounts(dbPath, terms.invoiceId), {
+    authorizations: 0,
+    events: 0,
+  })
+  receiver.close()
+
+  receiver = new InvoiceReceiver(dbPath, receiverConfig(), { provider, now: () => NOW + 30 })
+  try {
+    const first = receiver.receive(signed, terms)
+    assert.equal(first.authorization.decision, 'authorized')
+    assert.equal(first.providerEvent.eventType, 'deposit.accepted')
+    assert.equal(first.providerEvent.status, 'accepted')
+    assert.deepEqual(first.settlement, { status: 'pending' })
+
+    const retry = receiver.receive(signed, terms)
+    assert.deepEqual(retry, first)
+    assert.equal(canonicalJsonString(retry), canonicalJsonString(first))
+    assert.equal(provider.calls, 1, 'the initial receive and retry must share one provider call')
+    assert.deepEqual(durableCounts(dbPath, terms.invoiceId), {
+      authorizations: 1,
+      events: 1,
+    })
+  } finally {
+    receiver.close()
+  }
+})
+
+test('a cap with more than two decimal places is rejected before provider activity', (t) => {
+  const { dbPath } = sandbox(t)
+  const provider = new DeterministicMockProvider()
+  const signed = approval({ nonce: nonce(), cap: 49.999 })
+  const terms = { ...termsFor(signed, 'INV-FRACTIONAL-CAP'), amountMinor: 4_999 }
+  const receiver = new InvoiceReceiver(dbPath, receiverConfig(), { provider, now: () => NOW })
+  try {
+    receiver.registerInvoice(JSON.parse(signed.envelopeJson).nonce, terms)
+    assertRejected('INVALID_APPROVAL', () => receiver.receive(signed, terms))
+    assert.equal(provider.calls, 0)
+    assert.deepEqual(durableCounts(dbPath, terms.invoiceId), {
+      authorizations: 0,
+      events: 0,
+    })
+  } finally {
+    receiver.close()
+  }
+})

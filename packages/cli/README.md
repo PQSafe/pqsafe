@@ -5,7 +5,13 @@ Command-line tool for PQSafe issuers — create, sign, verify, and revoke ML-DSA
 ## Quick start
 
 ```bash
-npm install -g @pqsafe/cli       # or: npx pqsafe ...
+# From a clean checkout:
+cd packages/cli
+npm install
+npm run build
+npm link
+pqsafe --help
+
 pqsafe keygen                    # one-time setup — generates ~/.pqsafe/issuer_v1_keypair.json
 pqsafe issue --agent travel-bot --max 100 --currency USD --recipients alice,bob
 pqsafe verify ./pqsafe-envelope-travel-bot-1715000000.json
@@ -82,6 +88,10 @@ pqsafe verify --api envelope.json   # POST to https://api.pqsafe.xyz/v1/mandates
 
 Local verification is instant and works offline. API verification additionally checks revocation status.
 
+A local `valid:true (local ML-DSA-65)` result means only that the ML-DSA-65 signature over the supplied `envelopeJson` is valid. Local verification does not validate the envelope schema or check the `validFrom`/`validUntil` time window, so an expired but correctly signed envelope still passes local verification.
+
+With `PQSAFE_TEST_MODE=true`, local verification also accepts placeholder signatures beginning with `00` and prints `valid:true [TEST MODE — placeholder signature accepted]`. This TEST MODE placeholder result is not cryptographic signature verification; unlike `valid:true (local ML-DSA-65)`, it does not indicate a valid ML-DSA-65 signature.
+
 ### `pqsafe revoke <envelope.json> [--reason "..."]`
 
 Revoke a SpendEnvelope via the PQSafe API.
@@ -104,19 +114,19 @@ pqsafe audit evt_abc123
 
 | Variable | Description |
 |---|---|
-| `PQSAFE_API_URL` | Override API base URL (default: `https://api.pqsafe.xyz`). Use `https://pqsafe-api-production.raymond-thu87.workers.dev` while DNS propagates. |
-| `PQSAFE_TEST_MODE` | Set to `true` to skip real signing (placeholder signature). Matches Worker stub-mode behavior. |
+| `PQSAFE_API_URL` | Override API base URL (default: `https://api.pqsafe.xyz`), for example `https://api.example.com`. |
+| `PQSAFE_TEST_MODE` | Set to `true` to skip real signing (placeholder signature) and make local verification accept placeholder signatures beginning with `00`, printing `valid:true [TEST MODE — placeholder signature accepted]`. A TEST MODE placeholder result is not cryptographic signature verification. Matches Worker stub-mode behavior. |
 | `REVOKE_API_KEY` | Bearer token for the revocation endpoint. |
 
 ## Threat model
 
 SpendEnvelopes are authorization tokens for AI agent payments. The security properties are:
 
-**Post-quantum signatures.** ML-DSA-65 (NIST FIPS 204 Level 3) provides ~192-bit security against both classical and quantum adversaries. Signatures are 3,309 bytes; public keys are 1,952 bytes.
+**Post-quantum signatures.** ML-DSA-65 is specified by FIPS 204 and designated NIST Level 3. Signatures are 3,309 bytes; public keys are 1,952 bytes.
 
-**JCS canonicalization.** The envelope payload is serialized to JSON Canonical Form (RFC 8785) before hashing. This prevents signature-stripping attacks where an attacker reorders JSON keys to produce a byte-identical payload with a different structure.
+**JCS canonicalization.** The envelope payload is serialized to JSON Canonical Form (RFC 8785) before signing. This prevents signature-stripping attacks where an attacker reorders JSON keys to produce a byte-identical payload with a different structure.
 
-**SHA-256 pre-hash.** The signer computes `SHA-256(JCS(payload))` and signs the digest, matching the PQSafe Worker verifier exactly. Do not sign raw payload bytes.
+**Raw JCS signing.** The signer signs the UTF-8 bytes of `JCS(payload)` directly, matching the PQSafe Worker verifier exactly. Do not apply a SHA-256 pre-hash.
 
 **Offline key storage.** The issuer secret key lives only at `~/.pqsafe/issuer_<name>_keypair.json` (mode `0600`). It is never bundled with this package, never transmitted to any API, and never logged.
 

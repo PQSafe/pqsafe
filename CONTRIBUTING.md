@@ -23,12 +23,13 @@ Anyone can fork the project and open a pull request. Maintainers review changes 
 
 ## Development setup
 
-**Prerequisites:** Node.js ≥ 20, npm ≥ 10.
+**Prerequisites:** Node.js ≥ 20, npm ≥ 10. The offline invoice receiver tests require Node.js ≥ 22.13 for `node:sqlite`.
 
 ```bash
 git clone https://github.com/YOUR-GITHUB-USERNAME/pqsafe.git
-cd pqsafe/agent-pay
+cd pqsafe
 npm ci
+cd agent-pay
 npm test
 npm run typecheck
 ```
@@ -70,7 +71,7 @@ Keep the subject line ≤ 72 characters. Add a body if the change is non-trivial
 - For new rails: add a test under `agent-pay/tests/rails/` using a mocked `fetch`
 
 ```bash
-# Full test suite
+# Vitest suite
 npm test
 
 # Coverage report
@@ -78,6 +79,13 @@ npm run test:coverage
 
 # Watch mode (during development)
 npm run test:watch
+```
+
+`npm test` does not include the [offline invoice receiver example tests](agent-pay/examples/invoice-receiver/README.md#regression-coverage). Run both suites separately from `agent-pay/` with Node.js ≥ 22.13; they run offline without credentials:
+
+```bash
+npm run test:example:invoice-receiver
+npx --no-install tsx --test examples/invoice-receiver/reconcile.test.ts
 ```
 
 ---
@@ -104,7 +112,7 @@ TypeScript strict mode is non-negotiable.
 1. Fork the repo and create a feature branch from `main`:
    `git checkout -b feat/your-feature`
 2. Make your changes with tests.
-3. Run `npm test && npm run typecheck` — must pass cleanly.
+3. From `agent-pay/` with Node.js ≥ 22.13, run `npm test && npm run typecheck && npm run test:example:invoice-receiver && npx --no-install tsx --test examples/invoice-receiver/reconcile.test.ts` — must pass cleanly.
 4. Open a PR against `main` with a clear description using the PR template.
 5. A maintainer will review within 5 business days.
 6. Squash-merge is used — keep your PR focused (one concern per PR).
@@ -129,7 +137,7 @@ TypeScript strict mode is non-negotiable.
 
 - Production cryptographic changes (in active development by founders)
 - Breaking API changes (pre-1.0 stability not yet promised)
-- Changes to `src/canonical.ts` without a corresponding RFC citation
+- Changes to `agent-pay/src/canonical.ts` without a corresponding RFC citation
 
 ---
 

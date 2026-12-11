@@ -15,7 +15,7 @@ AI agents are increasingly authorized to spend real money — booking travel, pa
 
 **The threat:** Shor's algorithm running on a large-scale fault-tolerant quantum computer will break RSA and all elliptic-curve cryptography (ECDSA, Ed25519) in polynomial time. Current estimates for "cryptographically relevant" quantum computers: **2030–2035**. Nation-state adversaries are already executing "harvest now, decrypt later" attacks — intercepting classical-signed payment authorizations today to decrypt when quantum hardware matures.
 
-**The solution:** ML-DSA-65 (Module Lattice Digital Signature Algorithm, NIST Level 3) has no known quantum speedup beyond Grover's algorithm, which provides only a square-root reduction — completely insufficient to break 65-bit post-quantum security parameters. NIST finalized ML-DSA in FIPS 204 (August 2024).
+**The solution:** ML-DSA-65 (Module Lattice Digital Signature Algorithm, NIST Level 3) has no known quantum speedup beyond Grover's algorithm, which provides only a square-root reduction; ML-DSA-65 is a FIPS 204 parameter set in NIST security category 3. NIST finalized ML-DSA in FIPS 204 (August 2024).
 
 ---
 
@@ -35,17 +35,23 @@ AI agents are increasingly authorized to spend real money — booking travel, pa
 npm install @pqsafe/openclaw @pqsafe/agent-pay
 ```
 
+For local development without ML-DSA keys or network calls:
+
+```bash
+export PQSAFE_TEST_MODE=true
+```
+
 ```typescript
-import { createPQSafeOpenClawSkill } from '@pqsafe/openclaw'
+import { createPQSafeOpenClawSkill, type CreateEnvelopeOutput, type VerifyEnvelopeOutput } from '@pqsafe/openclaw'
 
 const pqsafe = createPQSafeOpenClawSkill()
 
 // Register with your OpenClaw agent
 agent.registerSkill(pqsafe)
 
-// Create a SpendEnvelope (signing is done locally — secret key never leaves your env)
+// Create a mock SignedEnvelope locally in test mode
 const envelope = await pqsafe.invoke('create_envelope', {
-  issuer: 'pq1a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b',
+  issuer: 'pq1a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0',
   agent: 'my-travel-agent-v1',
   maxAmount: 10,
   currency: 'USDC',
@@ -54,9 +60,20 @@ const envelope = await pqsafe.invoke('create_envelope', {
   rail: 'x402',
   dsaSecretKey: process.env.PQSAFE_DSA_SECRET_KEY, // 4032 bytes, hex-encoded
   dsaPublicKey: process.env.PQSAFE_DSA_PUBLIC_KEY,  // 1952 bytes, hex-encoded
-})
+}) as CreateEnvelopeOutput
 
-// Pass the SignedEnvelope to executeAgentPayment
+// Verify locally with the plugin (returns { valid: true, ... } in test mode)
+const verification = await pqsafe.invoke('verify_envelope', {
+  envelope,
+}) as VerifyEnvelopeOutput
+console.log(verification.valid) // true
+```
+
+### Real payment execution
+
+Real execution is separate from the no-key test-mode flow. Unset `PQSAFE_TEST_MODE`, create the envelope with real ML-DSA keys, and then pass the `SignedEnvelope` to `executeAgentPayment`:
+
+```typescript
 import { executeAgentPayment } from '@pqsafe/agent-pay'
 const result = await executeAgentPayment(envelope, {
   recipient: '0xdeadbeef...',
@@ -72,12 +89,6 @@ const result = await executeAgentPayment(envelope, {
 | `PQSAFE_DSA_SECRET_KEY` | Yes (prod) | Hex-encoded ML-DSA-65 secret key (4032 B = 8064 hex chars) |
 | `PQSAFE_DSA_PUBLIC_KEY` | Yes (prod) | Hex-encoded ML-DSA-65 public key (1952 B = 3904 hex chars) |
 | `PQSAFE_TEST_MODE` | No | Set to `true` to use mock mode — no real keys or network calls |
-
-For local development without ML-DSA keys:
-
-```bash
-export PQSAFE_TEST_MODE=true
-```
 
 ---
 
@@ -116,7 +127,7 @@ ML-DSA-65 signing is done entirely in your process using `@noble/post-quantum`. 
 ### Envelope lifecycle
 
 ```
-create_envelope → [agent presents to processor] → consumed (single-use nonce)
+create_envelope → [agent presents to processor] → consumed (consumer-enforced single-use nonce)
       ↓
 revoke_envelope (any time before consumption — immediate, irreversible)
 ```
@@ -125,10 +136,10 @@ revoke_envelope (any time before consumption — immediate, irreversible)
 The `allowedRecipients` field is included in the signed payload. An agent can only pay recipients explicitly listed in the envelope — even if the agent is compromised, it cannot redirect payments to unapproved destinations.
 
 ### Expiry enforcement
-`validUntil` is included in the signed payload. AP2-PQ-compatible processors verify both the ML-DSA-65 signature and `validUntil > now` before executing any payment. Envelopes cannot be extended after creation.
+`validUntil` is included in the signed payload. AP2-PQ-compatible processors verify both the ML-DSA-65 signature and `now <= validUntil` before executing any payment: the envelope remains valid when `now == validUntil` and expires only when `now > validUntil`. Envelopes cannot be extended after creation.
 
 ### Nonce replay protection
-Each envelope contains a 128-bit CSPRNG nonce. The PQSafe nonce registry (checked via `executeAgentPayment`) rejects any verification attempt for a previously-consumed nonce.
+Each envelope contains a 128-bit CSPRNG nonce. `executeAgentPayment` does not maintain a consumed-nonce registry or reject repeated nonces. The consuming service must enforce single use: durably record each consumed nonce, reject any later presentation of that nonce before executing another payment, and use an atomic check-and-record operation to prevent concurrent reuse.
 
 ---
 
@@ -138,11 +149,11 @@ Each envelope contains a 128-bit CSPRNG nonce. The PQSafe nonce registry (checke
 |------|-------------|----------------|
 | `airwallex` | Airwallex multi-currency transfers | **LIVE sandbox** |
 | `wise` | Wise international transfers | **LIVE sandbox** |
-| `stripe` | Stripe payment processing | Mock-ready |
-| `usdc-base` | USDC on Base L2 | Mock-ready |
+| `stripe` | Stripe payment processing | **Adapter-backed — Stripe test mode** |
+| `usdc-base` | USDC on Base L2 | **Adapter-backed — Base Sepolia testnet** |
 | `x402` | HTTP 402 micropayment standard | Mock-ready |
 
-Live sandbox rails (Airwallex, Wise) support real test-mode transactions with sandbox credentials. Mock-ready rails execute against local stubs — full sandbox integration is in progress.
+Live sandbox rails (Airwallex, Wise) support real test-mode transactions with sandbox credentials. Stripe uses adapter-backed Stripe test mode, USDC-Base uses the Base Sepolia testnet, and x402 uses a local mock server with simulated payment proof.
 
 ---
 
@@ -168,7 +179,7 @@ const skill = createPQSafeOpenClawSkill({
 | `maxAmount` | number | yes | Max spend, positive |
 | `currency` | string | yes | ISO 4217 or crypto ticker |
 | `allowedRecipients` | string[] | yes | At least one recipient |
-| `ttlSeconds` | integer | no | 30–86400 (default: 3600) |
+| `ttlSeconds` | integer | no | Time-to-live in seconds; mock mode defaults to 3600 and production passes it to `createEnvelope` (no plugin range validation) |
 | `startsInSeconds` | integer | no | Delay before envelope activates (default: 0) |
 | `rail` | Rail | no | Constrain to specific rail |
 | `dsaSecretKey` | string | prod | Hex ML-DSA-65 secret key (8064 hex chars) |
@@ -186,6 +197,8 @@ Returns: `{ envelopeJson, signature, dsaPublicKey }`
 Returns: `{ valid, agent, issuer, validUntil, reason? }`
 
 Failure reasons: `SIGNATURE_INVALID` · `ENVELOPE_EXPIRED` · `ENVELOPE_NOT_YET_ACTIVE` · `MALFORMED_ENVELOPE`
+
+With `PQSAFE_TEST_MODE=true`, verification performs no ML-DSA check: its signature check accepts only the mock sentinel signature, enforces `validUntil` expiry, and does not check `validFrom` activation. Consequently, test mode cannot return `ENVELOPE_NOT_YET_ACTIVE` or demonstrate production signature validity.
 
 ### `revoke_envelope` operation
 

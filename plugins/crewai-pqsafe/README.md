@@ -5,7 +5,7 @@
 
 **Drop post-quantum signed payments into any CrewAI agent in one line — FIPS 204 (ML-DSA-65) enforced.**
 
-Part of the [PQSafe AgentPay](https://github.com/PQSafe/pqsafe) ecosystem. Built on [`pqsafe-agent-pay`](https://pypi.org/project/pqsafe-agent-pay/).
+Part of the [PQSafe AgentPay](https://github.com/PQSafe/pqsafe) ecosystem. Uses the PQSafe REST API.
 
 ---
 
@@ -18,6 +18,8 @@ No long-lived API keys in your crew definition. No credentials to rotate. The en
 ---
 
 ## Install
+
+Requires Python `>=3.10,<3.14`; Python 3.14 and newer are outside the supported range.
 
 ```bash
 pip install crewai-pqsafe
@@ -123,7 +125,7 @@ Returns a string: `Payment successful. txId=<id> status=<status> rail=<rail>`
 
 ## Part of PQSafe AgentPay
 
-- **[`pqsafe-agent-pay`](https://pypi.org/project/pqsafe-agent-pay/)** — Python SDK (envelope creation, signing, verification) — this plugin's dependency
+- **[`pqsafe-agent-pay`](https://pypi.org/project/pqsafe-agent-pay/)** — Python SDK (envelope creation, signing, verification)
 - **[`langchain-pqsafe`](https://pypi.org/project/langchain-pqsafe/)** — same pattern for LangChain agents
 - **[`@pqsafe/agent-pay`](https://www.npmjs.com/package/@pqsafe/agent-pay)** — core TypeScript SDK
 - **[`@pqsafe/mastra`](https://www.npmjs.com/package/@pqsafe/mastra)** — Mastra workflow integration

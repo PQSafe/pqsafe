@@ -25,18 +25,20 @@ PQSafe's SpendEnvelope approach structurally separates authorization from execut
 ## Installation
 
 ```bash
-# Core (uses pqsafe-agent-pay SDK with Ed25519 classical fallback if pqcrypto unavailable)
+# Core (normal pip installation includes pqcrypto through pqsafe-agent-pay)
 pip install pqsafe-openclaw
 
-# Full post-quantum backend (recommended for production)
+# Explicit post-quantum backend dependency (already included by normal installs)
 pip install "pqsafe-openclaw[pq]"
 
-# AP2 dual-signing (ML-DSA-65 + ECDSA-P256)
+# AP2 dual-signing (adds cryptography for ECDSA-P256)
 pip install "pqsafe-openclaw[ap2]"
 
-# Development / testing
+# Development / testing (pytest, coverage, pqcrypto, and cryptography)
 pip install "pqsafe-openclaw[dev]"
 ```
+
+The Ed25519 classical fallback applies only to source or no-default-dependency environments where `pqcrypto` is unavailable and `cryptography` is installed separately. It is not part of an ordinary pip installation, is not post-quantum secure, and is not for production.
 
 ---
 
@@ -95,11 +97,11 @@ Returns `SkillResult` with `tx_id`, `status`, `rail` on success.
 
 #### `skill.set_envelope(issuer, agent, max_amount, currency, allowed_recipients, ...)`
 
-Pre-build and sign a SpendEnvelope for multi-payment reuse. Returns the signed envelope JSON for storage and repeated use without re-signing.
+Pre-build and sign a SpendEnvelope with a nonce. Returns the signed envelope JSON for storage and use in a payment; create and sign a fresh envelope for each payment. The SDK does not automatically reject reuse, so the consumer must persist consumed nonces and reject repeats.
 
 #### `skill.query(tx_id)`
 
-Query transaction status. In mock mode, infers rail from `tx_id` prefix.
+Query transaction status in mock mode; the rail is inferred from the `tx_id` prefix. Live API queries are not implemented in v0.1 and return an error.
 
 #### `skill.verify_received(envelope, mldsa_public_key_hex, ...)`
 
@@ -186,9 +188,21 @@ The TypeScript reference implementation (`@noble/post-quantum` v0.6.0 + `@noble/
 
 This is the primary proof of cross-language interoperability between the TypeScript and Python implementations. An agent signed by the TypeScript SDK can be verified by a Python receiver without re-signing.
 
+`03_pqsafe_ap2_test_vectors_RESULTS.json` is not tracked in this repository. Reproduce the fixture schema consumed by `tests/test_skill.py` with the public [reference generator](https://github.com/PQSafe/ap2-pq-test-vectors):
+
 ```bash
-# Run JCS + cross-language interop tests (requires pqcrypto + the vector file)
-PQSAFE_VECTOR_FILE=path/to/03_pqsafe_ap2_test_vectors_RESULTS.json pytest tests/test_skill.py -v
+git clone https://github.com/PQSafe/ap2-pq-test-vectors.git
+cd ap2-pq-test-vectors
+npm install
+npx ts-node generate_vectors.ts
+```
+
+The generator writes `vectors.json` in that repository's root, with the top-level `tc1`–`tc5` entries and key material expected by the tests. The published `vectors/all_vectors.json` and this repository's `landing/spec/ap2-pq-test-vectors-v1.json` use different schemas and are not drop-in replacements.
+
+From `plugins/openclaw-pqsafe-py` in this repository, run the offline tests against the generated file (requires `pqcrypto`):
+
+```bash
+PQSAFE_VECTOR_FILE=/path/to/ap2-pq-test-vectors/vectors.json pytest tests/test_skill.py -v
 ```
 
 ---

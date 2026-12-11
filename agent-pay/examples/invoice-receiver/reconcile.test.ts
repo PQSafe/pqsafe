@@ -348,3 +348,287 @@ test('receiver-owned field mismatches and conflicting durable IDs are rejected a
   }
   assert.deepEqual(durableCounts(dbPath), { invoices: 1, events: 2, receipts: 1 })
 })
+
+test('two approved invoices keep independent receipt counts across close and reopen', (t) => {
+  const directory = mkdtempSync(join(tmpdir(), 'pqsafe-invoice-reconciliation-'))
+  t.after(() => rmSync(directory, { recursive: true, force: true }))
+  const dbPath = join(directory, 'receiver.sqlite')
+  const receiver = new InvoiceReceiver(dbPath, {
+    trustedIssuerPublicKey: publicKey,
+    trustedIssuerAddress: issuer,
+    beneficiary: BENEFICIARY,
+    currency: 'USD',
+  }, { now: () => NOW })
+  const approved = [
+    { invoiceId: 'INV-RECONCILE-002', nonce: '00000000000000000000000000000006' },
+    { invoiceId: 'INV-RECONCILE-003', nonce: '00000000000000000000000000000007' },
+  ].map(({ invoiceId, nonce }) => {
+    const envelope: SpendEnvelope = {
+      version: 1,
+      issuer,
+      agent: 'synthetic-buyer',
+      maxAmount: 50,
+      currency: 'USD',
+      allowedRecipients: [BENEFICIARY],
+      validFrom: NOW - 1,
+      validUntil: NOW + 3600,
+      nonce,
+    }
+    const invoice: InvoiceTerms = {
+      invoiceId,
+      beneficiary: BENEFICIARY,
+      currency: 'USD',
+      amountMinor: 4_900,
+      expiresAt: envelope.validUntil,
+    }
+    receiver.registerInvoice(nonce, invoice)
+    receiver.receive(signEnvelope(envelope, secretKey, publicKey), invoice)
+    return { invoice, nonce }
+  })
+  receiver.close()
+
+  const db = new DatabaseSync(dbPath)
+  let fixtures: Array<{
+    invoice: InvoiceTerms
+    nonce: string
+    paymentId: string
+  }>
+  try {
+    fixtures = approved.map(({ invoice, nonce }) => {
+      const row = db.prepare(
+        'SELECT payment_id AS paymentId FROM mock_provider_events WHERE invoice_id = ?',
+      ).get(invoice.invoiceId) as { paymentId: string }
+      return { invoice, nonce, paymentId: row.paymentId }
+    })
+  } finally {
+    db.close()
+  }
+
+  let reconciler = new InvoiceReconciler(dbPath)
+  try {
+    for (const [index, fixture] of fixtures.entries()) {
+      const common = {
+        invoiceId: fixture.invoice.invoiceId,
+        authorizationNonce: fixture.nonce,
+        paymentId: fixture.paymentId,
+        amountMinor: fixture.invoice.amountMinor,
+        currency: fixture.invoice.currency,
+        beneficiary: fixture.invoice.beneficiary,
+      }
+      const view = reconciler.replay(fixture.invoice.invoiceId, [{
+        schemaVersion: 1,
+        source: 'synthetic-normalized',
+        eventId: `evt-paid-isolated-${index}`,
+        eventType: 'payout.transfer.paid',
+        occurredAt: '2026-01-01T00:03:00.000Z',
+        ...common,
+      }], [{
+        schemaVersion: 1,
+        source: 'explicit-mock-beneficiary-confirmation',
+        receiptId: `mock-beneficiary-receipt-isolated-${index}`,
+        confirmedAt: '2026-01-01T00:04:00.000Z',
+        ...common,
+      }])
+      assert.equal(view.confirmedBeneficiarySettlements, 1)
+      assert.equal(view.eventCount, 1)
+      assert.equal(view.beneficiarySettlement, 'confirmed')
+    }
+    reconciler.close()
+
+    reconciler = new InvoiceReconciler(dbPath)
+    for (const fixture of fixtures) {
+      const view = reconciler.reconcile(fixture.invoice.invoiceId)
+      assert.equal(view?.confirmedBeneficiarySettlements, 1)
+      assert.equal(view?.eventCount, 1)
+      assert.equal(view?.beneficiarySettlement, 'confirmed')
+      assert.deepEqual(view?.manualReviewReasons, [])
+    }
+  } finally {
+    reconciler.close()
+  }
+  assert.deepEqual(durableCounts(dbPath), { invoices: 2, events: 2, receipts: 2 })
+})
+
+test('equivalent paid event and receipt timestamps stay idempotent across reopen', (t) => {
+  const { dbPath, invoiceId, event, receipt } = approvedInvoice(t)
+  let reconciler = new InvoiceReconciler(dbPath)
+  try {
+    let view = reconciler.replay(invoiceId, [
+      event('evt-paid-receipt-retry', 'payout.transfer.paid', '2026-01-01T00:03:00.000Z'),
+    ], [receipt('mock-beneficiary-receipt-retry')])
+    assert.equal(view.confirmedBeneficiarySettlements, 1)
+    reconciler.close()
+
+    reconciler = new InvoiceReconciler(dbPath)
+    view = reconciler.replay(invoiceId, [
+      event('evt-paid-receipt-retry', 'payout.transfer.paid', '2026-01-01T00:03:00Z'),
+    ], [receipt('mock-beneficiary-receipt-retry', {
+      confirmedAt: '2026-01-01T00:04:00Z',
+    })])
+    assert.equal(view.confirmedBeneficiarySettlements, 1)
+    assert.equal(view.eventCount, 1)
+    assert.equal(view.beneficiarySettlement, 'confirmed')
+    assert.deepEqual(view.manualReviewReasons, [])
+  } finally {
+    reconciler.close()
+  }
+  assert.deepEqual(durableCounts(dbPath), { invoices: 1, events: 1, receipts: 1 })
+})
+
+test('strictly later SENT after confirmed PAID requires manual review across reopen', (t) => {
+  const { dbPath, invoiceId, event, receipt } = approvedInvoice(t)
+  let reconciler = new InvoiceReconciler(dbPath)
+  try {
+    let view = reconciler.replay(invoiceId, [
+      event('evt-paid-before-late-sent', 'payout.transfer.paid', '2026-01-01T00:03:00.000Z'),
+    ], [receipt('mock-beneficiary-receipt-late-sent')])
+    assert.equal(view.providerStatus, 'paid')
+    assert.equal(view.beneficiarySettlement, 'confirmed')
+    assert.equal(view.confirmedBeneficiarySettlements, 1)
+    reconciler.close()
+
+    reconciler = new InvoiceReconciler(dbPath)
+    view = reconciler.replay(invoiceId, [
+      event('evt-sent-after-paid', 'payout.transfer.sent', '2026-01-01T00:04:00.000Z'),
+    ])
+    assert.equal(view.providerStatus, 'paid')
+    assert.equal(view.beneficiarySettlement, 'manual_review')
+    assert.equal(view.confirmedBeneficiarySettlements, 0)
+    assert.deepEqual(view.manualReviewReasons, ['CONTRADICTORY_PROVIDER_HISTORY'])
+    assert.equal(view.eventCount, 2)
+  } finally {
+    reconciler.close()
+  }
+  assert.deepEqual(durableCounts(dbPath), { invoices: 1, events: 2, receipts: 1 })
+})
+
+test('a later mismatch rolls back the whole replay batch and permits a valid retry', (t) => {
+  const { dbPath, invoiceId, event } = approvedInvoice(t)
+  const reconciler = new InvoiceReconciler(dbPath)
+  try {
+    const processing = event(
+      'evt-atomic-processing',
+      'payout.transfer.processing',
+      '2026-01-01T00:01:00.000Z',
+    )
+    assert.throws(() => reconciler.replay(invoiceId, [
+      processing,
+      event(
+        'evt-atomic-mismatch',
+        'payout.transfer.sent',
+        '2026-01-01T00:02:00.000Z',
+        { amountMinor: 4_901 },
+      ),
+    ]), /must all match/)
+    assert.deepEqual(durableCounts(dbPath), { invoices: 0, events: 0, receipts: 0 })
+
+    const view = reconciler.replay(invoiceId, [processing])
+    assert.equal(view.providerStatus, 'processing')
+    assert.equal(view.eventCount, 1)
+  } finally {
+    reconciler.close()
+  }
+  assert.deepEqual(durableCounts(dbPath), { invoices: 1, events: 1, receipts: 0 })
+})
+
+test('reconcile before replay returns an empty view without persisting rows', (t) => {
+  const { dbPath, invoiceId } = approvedInvoice(t)
+  const reconciler = new InvoiceReconciler(dbPath)
+  try {
+    const view = reconciler.reconcile(invoiceId)
+    assert.ok(view)
+    assert.equal(view.providerStatus, null)
+    assert.equal(view.providerReportedPaid, false)
+    assert.equal(view.receiptId, null)
+    assert.equal(view.beneficiarySettlement, 'pending')
+    assert.equal(view.confirmedBeneficiarySettlements, 0)
+    assert.equal(view.eventCount, 0)
+    assert.deepEqual(view.manualReviewReasons, [])
+  } finally {
+    reconciler.close()
+  }
+  assert.deepEqual(durableCounts(dbPath), { invoices: 0, events: 0, receipts: 0 })
+})
+
+test('equivalent offset and Z timestamps keep paid event and receipt retries idempotent', (t) => {
+  const { dbPath, invoiceId, event, receipt } = approvedInvoice(t)
+  let reconciler = new InvoiceReconciler(dbPath)
+  try {
+    let view = reconciler.replay(invoiceId, [
+      event('evt-paid-offset-retry', 'payout.transfer.paid', '2026-01-01T02:03:00+02:00'),
+    ], [receipt('mock-beneficiary-receipt-offset-retry', {
+      confirmedAt: '2025-12-31T19:04:00-05:00',
+    })])
+    assert.equal(view.confirmedBeneficiarySettlements, 1)
+    reconciler.close()
+
+    reconciler = new InvoiceReconciler(dbPath)
+    view = reconciler.replay(invoiceId, [
+      event('evt-paid-offset-retry', 'payout.transfer.paid', '2026-01-01T00:03:00.000Z'),
+    ], [receipt('mock-beneficiary-receipt-offset-retry', {
+      confirmedAt: '2026-01-01T00:04:00.000Z',
+    })])
+    assert.equal(view.confirmedBeneficiarySettlements, 1)
+    assert.equal(view.eventCount, 1)
+    assert.equal(view.beneficiarySettlement, 'confirmed')
+    assert.deepEqual(view.manualReviewReasons, [])
+  } finally {
+    reconciler.close()
+  }
+  assert.deepEqual(durableCounts(dbPath), { invoices: 1, events: 1, receipts: 1 })
+})
+
+test('duplicate paid event and receipt entries in one batch stay idempotent across reopen', (t) => {
+  const { dbPath, invoiceId, event, receipt } = approvedInvoice(t)
+  let reconciler = new InvoiceReconciler(dbPath)
+  try {
+    const paidEvent = event(
+      'evt-paid-duplicate-in-batch',
+      'payout.transfer.paid',
+      '2026-01-01T00:03:00.000Z',
+    )
+    const paidReceipt = receipt('mock-beneficiary-receipt-duplicate-in-batch')
+    const view = reconciler.replay(
+      invoiceId,
+      [paidEvent, paidEvent],
+      [paidReceipt, paidReceipt],
+    )
+    assert.equal(view.providerStatus, 'paid')
+    assert.equal(view.beneficiarySettlement, 'confirmed')
+    assert.equal(view.confirmedBeneficiarySettlements, 1)
+    assert.equal(view.eventCount, 1)
+    assert.deepEqual(view.manualReviewReasons, [])
+    assert.deepEqual(durableCounts(dbPath), { invoices: 1, events: 1, receipts: 1 })
+    reconciler.close()
+
+    reconciler = new InvoiceReconciler(dbPath)
+    assert.deepEqual(reconciler.reconcile(invoiceId), view)
+  } finally {
+    reconciler.close()
+  }
+  assert.deepEqual(durableCounts(dbPath), { invoices: 1, events: 1, receipts: 1 })
+})
+
+test('mixed failed and cancelled history stays manual review across reopen', (t) => {
+  const { dbPath, invoiceId, event } = approvedInvoice(t)
+  let reconciler = new InvoiceReconciler(dbPath)
+  try {
+    const view = reconciler.replay(invoiceId, [
+      event('evt-failed-mixed-terminal', 'payout.transfer.failed', '2026-01-01T00:02:00.000Z'),
+      event('evt-cancelled-mixed-terminal', 'payout.transfer.cancelled', '2026-01-01T00:03:00.000Z'),
+    ])
+    assert.equal(view.providerStatus, 'failed')
+    assert.equal(view.providerReportedPaid, false)
+    assert.equal(view.beneficiarySettlement, 'manual_review')
+    assert.deepEqual(view.manualReviewReasons, ['CONTRADICTORY_PROVIDER_HISTORY'])
+    assert.equal(view.confirmedBeneficiarySettlements, 0)
+    assert.equal(view.eventCount, 2)
+    reconciler.close()
+
+    reconciler = new InvoiceReconciler(dbPath)
+    assert.deepEqual(reconciler.reconcile(invoiceId), view)
+  } finally {
+    reconciler.close()
+  }
+  assert.deepEqual(durableCounts(dbPath), { invoices: 1, events: 2, receipts: 0 })
+})
