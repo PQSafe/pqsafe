@@ -1,31 +1,31 @@
 {
-  "updated": "2026-12-20T03:47:05.590Z",
+  "updated": "2026-12-22T05:40:44.218Z",
   "npm": {
     "@pqsafe/openclaw": {
-      "last_day": 2,
-      "last_week": 17,
-      "last_month": 45,
+      "last_day": 0,
+      "last_week": 9,
+      "last_month": 41,
       "published": true,
       "version": "0.1.0"
     },
     "@pqsafe/mcp-server": {
-      "last_day": 0,
-      "last_week": 17,
-      "last_month": 44,
+      "last_day": 2,
+      "last_week": 14,
+      "last_month": 46,
       "published": true,
       "version": "0.1.0"
     },
     "@pqsafe/agent-pay": {
-      "last_day": 7,
-      "last_week": 45,
-      "last_month": 117,
+      "last_day": 3,
+      "last_week": 36,
+      "last_month": 125,
       "published": true,
       "version": "0.1.1"
     },
     "@pqsafe/mastra": {
-      "last_day": 4,
-      "last_week": 35,
-      "last_month": 101,
+      "last_day": 2,
+      "last_week": 24,
+      "last_month": 104,
       "published": true,
       "version": "0.1.1"
     },
@@ -44,9 +44,9 @@
       "version": null
     },
     "@pqsafe/conformance": {
-      "last_day": 2,
-      "last_week": 26,
-      "last_month": 78,
+      "last_day": 3,
+      "last_week": 23,
+      "last_month": 84,
       "published": true,
       "version": "0.1.0"
     },
@@ -60,21 +60,21 @@
   },
   "pypi": {
     "langchain-pqsafe": {
-      "last_day": 0,
-      "last_week": 38,
-      "last_month": 124,
+      "last_day": 7,
+      "last_week": 41,
+      "last_month": 127,
       "published": true
     },
     "crewai-pqsafe": {
-      "last_day": 0,
-      "last_week": 14,
-      "last_month": 48,
+      "last_day": 7,
+      "last_week": 17,
+      "last_month": 53,
       "published": true
     },
     "pqsafe-agent-pay": {
-      "last_day": 0,
-      "last_week": 14,
-      "last_month": 60,
+      "last_day": 4,
+      "last_week": 17,
+      "last_month": 59,
       "published": true
     }
   },
@@ -85,14 +85,14 @@
     "url": "https://github.com/PQSafe/pqsafe"
   },
   "totals": {
-    "npm_total_last_month": 385,
-    "npm_total_last_week": 140,
-    "npm_total_last_day": 15,
-    "pypi_total_last_month": 232,
-    "pypi_total_last_week": 66,
-    "pypi_total_last_day": 0,
-    "combined_last_month": 617,
-    "combined_last_week": 206,
-    "combined_last_day": 15
+    "npm_total_last_month": 400,
+    "npm_total_last_week": 106,
+    "npm_total_last_day": 10,
+    "pypi_total_last_month": 239,
+    "pypi_total_last_week": 75,
+    "pypi_total_last_day": 18,
+    "combined_last_month": 639,
+    "combined_last_week": 181,
+    "combined_last_day": 28
   }
 }
